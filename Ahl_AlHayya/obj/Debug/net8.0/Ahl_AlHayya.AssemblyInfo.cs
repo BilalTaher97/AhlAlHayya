@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Ahl_AlHayya")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+27f3ec425fec4d2d3cb96f741cf6e7a5b794c6a2")]
 [assembly: System.Reflection.AssemblyProductAttribute("Ahl_AlHayya")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Ahl_AlHayya")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

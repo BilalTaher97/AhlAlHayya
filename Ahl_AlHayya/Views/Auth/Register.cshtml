@@ -1,0 +1,379 @@
+@model Ahl_AlHayya.Models.RegisterViewModel
+
+@{
+    ViewData["Title"] = "إنشاء حساب جديد - يلا معنا";
+    Layout = null; // standalone page
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="نظام إدارة عمليات التوصيل -يلا معنا ">
+    <title>إنشاء حساب جديد - يلا معنا </title>
+
+    <link rel="icon" type="image/jpeg" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnSA4kQA3DFUSiSrVFNQH1MvsUVB8rCTHKwXBr7PPxgA&s=10">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            font-family: 'Cairo', sans-serif;
+            transition-duration: 200ms;
+        }
+        body {
+            background-color: #F0FDF4;
+            color: #1A1A1A;
+        }
+        @@keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+        .animate-slideIn { animation: slideIn 0.3s ease-out; }
+        .field-error { color: #ef4444; font-size: 0.75rem; margin-top: 4px; display: block; }
+        .server-error { background:#fdecea; color:#c0392b; border:1px solid #f5c6cb;
+                        border-radius:8px; padding:10px 14px; margin-bottom:16px; font-size:14px; }
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden flex flex-col min-h-screen">
+
+<div class="flex-grow flex items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
+    <div class="max-w-2xl w-full space-y-8">
+
+        <!-- Header -->
+        <div class="text-center">
+            <div class="mx-auto h-16 w-16 bg-gradient-to-br from-[#064E3B] to-[#10B981] rounded-2xl flex items-center justify-center shadow-lg">
+                <svg class="h-10 w-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                </svg>
+            </div>
+            <h2 class="mt-6 text-3xl font-bold text-[#064E3B]">إنشاء حساب جديد</h2>
+            <p class="mt-2 text-sm text-[#6B7280]">انضم إلى فزعة أهل الهية لإدارة عملياتك</p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+
+            @* Server-side general error *@
+            @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ContainsKey(string.Empty))
+            {
+                <div class="server-error animate-slideIn">
+                    @foreach (var error in ViewData.ModelState[string.Empty]!.Errors)
+                    {
+                        <div>@error.ErrorMessage</div>
+                    }
+                </div>
+            }
+
+            <form id="registerForm"
+                  asp-action="Register"
+                  asp-controller="Auth"
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="space-y-6"
+                  novalidate>
+                @Html.AntiForgeryToken()
+
+                <!-- 1. Personal Information -->
+                <div class="border-b border-gray-200 pb-6">
+                    <h3 class="text-lg font-semibold text-[#064E3B] mb-4">المعلومات الشخصية</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                        <div class="md:col-span-2">
+                            <label for="fullName" class="block text-sm font-medium text-[#1F2933] mb-2">
+                                الاسم الكامل <span class="text-red-500">*</span>
+                            </label>
+                            <input asp-for="FullName"
+                                   type="text"
+                                   id="fullName"
+                                   name="FullName"
+                                   required
+                                   class="appearance-none block w-full px-4 py-3 border border-gray-300 rounded-lg text-[#1F2933] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#064E3B] focus:border-transparent"
+                                   placeholder="أدخل الاسم الكامل">
+                            <span asp-validation-for="FullName" class="field-error"></span>
+                        </div>
+
+                        <div>
+                            <label for="username" class="block text-sm font-medium text-[#1F2933] mb-2">
+                                اسم المستخدم <span class="text-red-500">*</span>
+                            </label>
+                            <input asp-for="Username"
+                                   type="text"
+                                   id="username"
+                                   name="Username"
+                                   required
+                                   class="appearance-none block w-full px-4 py-3 border border-gray-300 rounded-lg text-[#1F2933] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#064E3B] focus:border-transparent"
+                                   placeholder="username">
+                            <span asp-validation-for="Username" class="field-error"></span>
+                        </div>
+
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-[#1F2933] mb-2">
+                                البريد الإلكتروني <span class="text-red-500">*</span>
+                            </label>
+                            <input asp-for="Email"
+                                   type="email"
+                                   id="email"
+                                   name="Email"
+                                   required
+                                   class="appearance-none block w-full px-4 py-3 border border-gray-300 rounded-lg text-[#1F2933] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#064E3B] focus:border-transparent"
+                                   placeholder="example@company.com">
+                            <span asp-validation-for="Email" class="field-error"></span>
+                            <span id="emailCheck" class="field-error hidden"></span>
+                        </div>
+
+                        <div>
+                            <label for="phone" class="block text-sm font-medium text-[#1F2933] mb-2">
+                                رقم الهاتف <span class="text-red-500">*</span>
+                            </label>
+                            <input asp-for="Phone"
+                                   type="tel"
+                                   id="phone"
+                                   name="Phone"
+                                   required
+                                   class="appearance-none block w-full px-4 py-3 border border-gray-300 rounded-lg text-[#1F2933] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#064E3B] focus:border-transparent"
+                                   placeholder="+962xxxxxxxxx"
+                                   dir="ltr">
+                            <span asp-validation-for="Phone" class="field-error"></span>
+                            <span id="phoneCheck" class="field-error hidden"></span>
+                        </div>
+
+                        <div>
+                            <label for="nationalId" class="block text-sm font-medium text-[#1F2933] mb-2">الرقم الوطني</label>
+                            <input asp-for="NationalId"
+                                   type="text"
+                                   id="nationalId"
+                                   name="NationalId"
+                                   class="appearance-none block w-full px-4 py-3 border border-gray-300 rounded-lg text-[#1F2933] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#064E3B] focus:border-transparent"
+                                   placeholder="أدخل الرقم الوطني"
+                                   dir="ltr">
+                            <span asp-validation-for="NationalId" class="field-error"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Account Security -->
+                <div class="border-b border-gray-200 pb-6">
+                    <h3 class="text-lg font-semibold text-[#064E3B] mb-4">أمان الحساب</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-[#1F2933] mb-2">
+                                كلمة المرور <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <input asp-for="Password"
+                                       type="password"
+                                       id="password"
+                                       name="Password"
+                                       required
+                                       class="appearance-none block w-full px-4 py-3 border border-gray-300 rounded-lg text-[#1F2933] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#064E3B] focus:border-transparent"
+                                       placeholder="أدخل كلمة المرور">
+                                <button type="button" onclick="togglePasswordVisibility('password')"
+                                        class="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#1F2933] focus:outline-none">👁️</button>
+                            </div>
+                            <span asp-validation-for="Password" class="field-error"></span>
+                        </div>
+
+                        <div>
+                            <label for="confirmPassword" class="block text-sm font-medium text-[#1F2933] mb-2">
+                                تأكيد كلمة المرور <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <input asp-for="ConfirmPassword"
+                                       type="password"
+                                       id="confirmPassword"
+                                       name="ConfirmPassword"
+                                       required
+                                       class="appearance-none block w-full px-4 py-3 border border-gray-300 rounded-lg text-[#1F2933] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#064E3B] focus:border-transparent"
+                                       placeholder="أعد إدخال كلمة المرور">
+                                <button type="button" onclick="togglePasswordVisibility('confirmPassword')"
+                                        class="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#1F2933] focus:outline-none">👁️</button>
+                            </div>
+                            <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Profile Image -->
+                <div class="border-b border-gray-200 pb-6">
+                    <h3 class="text-lg font-semibold text-[#064E3B] mb-4">الصورة الشخصية (اختياري)</h3>
+                    <div class="flex items-center gap-6">
+                        <div class="shrink-0">
+                            <div class="h-24 w-24 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden border-2 border-gray-200">
+                                <img id="previewImage" class="hidden h-full w-full object-cover" alt="معاينة">
+                                <span id="avatarPlaceholder" class="text-gray-400 text-3xl">👤</span>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <input asp-for="Avatar"
+                                   type="file"
+                                   id="avatar"
+                                   name="Avatar"
+                                   accept="image/*"
+                                   onchange="previewFile('avatar', 'previewImage', 'avatarPlaceholder')"
+                                   class="block w-full text-sm text-[#6B7280] file:ml-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[#064E3B] file:text-white hover:file:bg-[#10B981] cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. National ID Images -->
+                <div class="border-b border-gray-200 pb-6">
+                    <h3 class="text-lg font-semibold text-[#064E3B] mb-2">صور الهوية الوطنية (اختياري)</h3>
+                    <p class="text-sm text-gray-500 mb-6">رفع صور الهوية يساعد في تسريع عملية التحقق من الحساب.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="idFront" class="block text-sm font-medium text-[#1F2933] mb-2">صورة الهوية - الوجه الأمامي</label>
+                            <input asp-for="IdFront"
+                                   type="file"
+                                   id="idFront"
+                                   name="IdFront"
+                                   accept="image/*"
+                                   onchange="previewFile('idFront','frontPreview','frontPlaceholder')"
+                                   class="block w-full text-sm text-[#6B7280] file:ml-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[#064E3B] file:text-white hover:file:bg-[#10B981] cursor-pointer">
+                            <div class="mt-4 h-48 rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 flex items-center justify-center overflow-hidden">
+                                <img id="frontPreview" class="hidden w-full h-full object-cover">
+                                <span id="frontPlaceholder" class="text-gray-400 text-sm">معاينة الصورة</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="idBack" class="block text-sm font-medium text-[#1F2933] mb-2">صورة الهوية - الوجه الخلفي</label>
+                            <input asp-for="IdBack"
+                                   type="file"
+                                   id="idBack"
+                                   name="IdBack"
+                                   accept="image/*"
+                                   onchange="previewFile('idBack','backPreview','backPlaceholder')"
+                                   class="block w-full text-sm text-[#6B7280] file:ml-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[#064E3B] file:text-white hover:file:bg-[#10B981] cursor-pointer">
+                            <div class="mt-4 h-48 rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 flex items-center justify-center overflow-hidden">
+                                <img id="backPreview" class="hidden w-full h-full object-cover">
+                                <span id="backPlaceholder" class="text-gray-400 text-sm">معاينة الصورة</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Vehicle Information -->
+                <div class="border-b border-gray-200 pb-6">
+                    <h3 class="text-lg font-semibold text-[#064E3B] mb-4">معلومات السيارة (اختياري)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="carMake" class="block text-sm font-medium text-[#1F2933] mb-2">الماركة</label>
+                            <input asp-for="CarMake" type="text" id="carMake" name="CarMake"
+                                   class="appearance-none block w-full px-4 py-3 border border-gray-300 rounded-lg text-[#1F2933] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#064E3B]"
+                                   placeholder="تويوتا، هيونداي...">
+                        </div>
+                        <div>
+                            <label for="carModel" class="block text-sm font-medium text-[#1F2933] mb-2">الموديل</label>
+                            <input asp-for="CarModel" type="text" id="carModel" name="CarModel"
+                                   class="appearance-none block w-full px-4 py-3 border border-gray-300 rounded-lg text-[#1F2933] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#064E3B]"
+                                   placeholder="كامري، النترا...">
+                        </div>
+                        <div>
+                            <label for="carYear" class="block text-sm font-medium text-[#1F2933] mb-2">سنة الصنع</label>
+                            <input asp-for="CarYear" type="number" id="carYear" name="CarYear" min="1990" max="2026"
+                                   class="appearance-none block w-full px-4 py-3 border border-gray-300 rounded-lg text-[#1F2933] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#064E3B]"
+                                   placeholder="2022">
+                            <span asp-validation-for="CarYear" class="field-error"></span>
+                        </div>
+                        <div>
+                            <label for="licensePlate" class="block text-sm font-medium text-[#1F2933] mb-2">رقم اللوحة</label>
+                            <input asp-for="LicensePlate" type="text" id="licensePlate" name="LicensePlate"
+                                   class="appearance-none block w-full px-4 py-3 border border-gray-300 rounded-lg text-[#1F2933] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#064E3B]"
+                                   placeholder="أدخل رقم اللوحة" dir="ltr">
+                        </div>
+                        <div>
+                            <label for="numberOfSeats" class="block text-sm font-medium text-[#1F2933] mb-2">عدد المقاعد</label>
+                            <select asp-for="NumberOfSeats" id="numberOfSeats" name="NumberOfSeats"
+                                    class="block w-full px-4 py-3 border border-gray-300 rounded-lg text-[#1F2933] focus:outline-none focus:ring-2 focus:ring-[#064E3B]">
+                                <option value="">اختر عدد المقاعد</option>
+                                <option value="2">مقعدين</option>
+                                <option value="4">4 مقاعد</option>
+                                <option value="5">5 مقاعد</option>
+                                <option value="7">7 مقاعد</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="carType" class="block text-sm font-medium text-[#1F2933] mb-2">نوع السيارة</label>
+                            <select asp-for="CarType" id="carType" name="CarType"
+                                    class="block w-full px-4 py-3 border border-gray-300 rounded-lg text-[#1F2933] focus:outline-none focus:ring-2 focus:ring-[#064E3B]">
+                                <option value="">اختر نوع السيارة</option>
+                                <option value="sedan">سيدان</option>
+                                <option value="suv">SUV</option>
+                                <option value="hatchback">هاتشباك</option>
+                                <option value="van">فان</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Terms -->
+                <div class="flex items-start">
+                    <div class="flex items-center h-5">
+                        <input asp-for="Terms" id="terms" name="Terms" type="checkbox" required
+                               class="h-4 w-4 text-[#064E3B] border-gray-300 rounded cursor-pointer">
+                    </div>
+                    <div class="mr-3 text-sm">
+                        <label for="terms" class="font-medium text-[#1F2933] cursor-pointer">أوافق على شروط الخدمة وسياسة الخصوصية.</label>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div>
+                    <button type="submit" id="registerBtn"
+                            class="w-full flex justify-center py-3 px-4 text-sm font-medium rounded-lg text-white bg-[#064E3B] hover:bg-[#10B981] transition-colors shadow-md">
+                        إنشاء الحساب
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-6 text-center space-y-2">
+                <p class="text-xs text-gray-400" id="requiredCounter">تم ملء 0 من 7 حقول مطلوبة</p>
+                <p class="text-sm text-[#6B7280]">
+                    لديك حساب بالفعل؟
+                    <a href="@Url.Action("Login", "Auth")" class="font-medium text-[#10B981] hover:underline">تسجيل الدخول</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-[#064E3B] text-[#D1D5DB] py-12 px-6 mt-12 border-t border-[#10B981]">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 items-start text-right">
+        <div class="space-y-4">
+            <div class="flex items-center gap-3 justify-start">
+                <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-[#0A2540] font-bold text-xs overflow-hidden">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ1rN7S0R8QWTYpSKlQWsi06zBrGjp9SgK7tyYVHEpM_Q&s=10" alt="Logo" class="object-cover w-full h-full" onerror="this.parentNode.innerHTML='🤝'">
+                </div>
+                <h3 class="text-white font-bold text-lg">أهل الهية</h3>
+            </div>
+            <p class="text-sm text-gray-400 leading-relaxed">على العهد دايماً.. خويّ الطريق وأمان المشوار.</p>
+        </div>
+        <div class="space-y-3">
+            <h4 class="text-white font-semibold text-base border-b border-gray-700 pb-2 w-24">الخدمات</h4>
+            <ul class="space-y-2 text-sm">
+                <li><a href="#" class="hover:text-white transition-colors">المشاوير</a></li>
+                <li><a href="#" class="hover:text-white transition-colors">التوصيل</a></li>
+                <li><a href="#" class="hover:text-white transition-colors">مشاوير VIP</a></li>
+                <li><a href="#" class="hover:text-white transition-colors">تواصل معنا</a></li>
+            </ul>
+        </div>
+        <div class="space-y-3">
+            <h4 class="text-white font-semibold text-base border-b border-gray-700 pb-2 w-24">الكباتن</h4>
+            <ul class="space-y-2 text-sm">
+                <li><a href="@Url.Action("Register", "Auth")" class="hover:text-white transition-colors">التسجيل كسائق</a></li>
+                <li><a href="@Url.Action("Login", "Auth")" class="hover:text-white transition-colors">تسجيل دخول السائق</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="max-w-6xl mx-auto mt-12 pt-6 border-t border-gray-800 flex justify-center items-center text-xs text-gray-500">
+        <p class="text-center w-full">© 2026 أهل الهية. جميع الحقوق محفوظة.</p>
+    </div>
+</footer>
+
+<script src="~/js/auth.register.js"></script>
+</body>
+</html>
