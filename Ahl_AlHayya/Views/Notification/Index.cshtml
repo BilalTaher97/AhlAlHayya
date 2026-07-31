@@ -1,0 +1,166 @@
+@model Ahl_AlHayya.Models.NotificationListViewModel
+
+@{
+    ViewData["Title"] = "أهل الهية - إشعاراتي";
+    Layout = null; // standalone view
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أهل الهية - إشعاراتي</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnSA4kQA3DFUSiSrVFNQH1MvsUVB8rCTHKwXBr7PPxgA&s=10">
+   <style>
+        :root { --primary: #064E3B; --secondary: #10B981; --background: #F0FDF4; --white: #ffffff; --gray: #6B7280; --dark: #1F2937; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background: var(--background); color: var(--dark); }
+        header { background: var(--white); height: 70px; display: flex; justify-content: space-between; align-items: center; padding: 0 25px; box-shadow: 0 3px 10px rgba(0,0,0,.08); position: sticky; top: 0; z-index: 100; }
+        .logo h2 { font-size: 24px; color: var(--primary); font-weight: bold; }
+        .menu { font-size: 26px; color: var(--primary); cursor: pointer; }
+        .sidebar { position: fixed; top: 0; right: -310px; width: 300px; height: 100%; background: #fff; box-shadow: -5px 0 25px rgba(6, 78, 59, 0.15); transition: .4s cubic-bezier(0.4, 0, 0.2, 1); z-index: 999; display: flex; flex-direction: column; }
+        .sidebar.active { right: 0; }
+        .sidebar-header { background: var(--primary); color: white; padding: 25px 20px; display: flex; align-items: center; justify-content: space-between; }
+        .sidebar-brand h2 { font-size: 24px; font-weight: bold; margin: 0; }
+        .sidebar-content { flex: 1; overflow-y: auto; padding: 15px 0; }
+        .sidebar-category { font-size: 14px; color: #9CA3AF; padding: 15px 25px 5px; text-align: right; font-weight: 600; }
+        .sidebar a { display: flex; align-items: center; justify-content: space-between; padding: 14px 25px; text-decoration: none; color: #4B5563; font-size: 16px; transition: .2s; }
+        .sidebar a i { font-size: 18px; color: #4B5563; width: 25px; text-align: left; }
+        .sidebar a:hover { background: #ECFDF5; color: var(--primary); }
+        .sidebar a.current { background: #D1FAE5; color: var(--primary); font-weight: bold; }
+        .sidebar a.current i { color: var(--primary); }
+        .sidebar-footer { border-top: 1px solid #E5E7EB; padding: 10px 0; background: #FFF; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(6, 78, 59, 0.25); display: none; z-index: 998; }
+        .overlay.active { display: block; }
+        .container { width: 95%; max-width: 900px; margin: 30px auto; padding-bottom: 30px; }
+        .section-card { background: white; border-radius: 20px; padding: 30px; margin-bottom: 25px; box-shadow: 0 4px 12px rgba(6, 78, 59, .08); }
+        
+        .title-container { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 2px solid #E5E7EB; padding-bottom: 10px; }
+        .title { font-size: 24px; font-weight: bold; color: var(--primary); border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+        
+        .btn-mark-all { background: none; border: none; color: var(--secondary); font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: color 0.2s; }
+        .btn-mark-all:hover { color: var(--primary); }
+        
+        .notif-item { display: flex; gap: 15px; padding: 20px 0; border-bottom: 1px solid #E5E7EB; align-items: flex-start; transition: background 0.2s; position: relative; }
+        .notif-item:last-child { border-bottom: 0; }
+        .notif-item.unread { background: #F8FAFC; margin-left: -15px; margin-right: -15px; padding-left: 15px; padding-right: 15px; border-radius: 8px; }
+        
+        .notif-icon { background: #D1FAE5; color: var(--primary); width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 18px; flex-shrink: 0; }
+        .unread .notif-icon { background: var(--secondary); color: white; }
+        
+        .notif-text { flex: 1; }
+        .notif-text h4 { font-size: 16px; color: var(--dark); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .unread-dot { width: 8px; height: 8px; background: #EF4444; border-radius: 50%; display: inline-block; }
+        .notif-text p { font-size: 14px; color: var(--gray); margin-top: 5px; line-height: 1.5; }
+        .notif-time { font-size: 12px; color: #9CA3AF; margin-top: 8px; display: block; }
+        
+        .btn-read-single { background: none; border: none; color: var(--gray); font-size: 13px; cursor: pointer; transition: color 0.2s; padding: 4px; }
+        .btn-read-single:hover { color: var(--primary); }
+
+        .empty-state { text-align: center; padding: 50px 20px; color: var(--gray); }
+        .empty-state i { font-size: 48px; color: #CBD5E1; display: block; margin-bottom: 15px; }
+
+        @@media(max-width: 768px) { .sidebar { width: 280px; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo"><h2>لوحة التحكم - يلا معنا</h2></div>
+        <div class="menu" onclick="toggleSidebar()"><i class="fas fa-bars"></i></div>
+    </header>
+    <div id="overlay" class="overlay" onclick="toggleSidebar()"></div>
+    <div id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="close-btn" onclick="toggleSidebar()"><i class="fas fa-times"></i></div>
+            <div class="sidebar-brand"><h2>أهل الهية</h2><p>لوحة التحكم</p></div>
+        </div>
+        <div class="sidebar-content">
+            <a href="@Url.Action("Index", "Dashboard")"><span>الرئيسية</span><i class="fas fa-house"></i></a>
+            <div class="sidebar-category">الخدمات</div>
+            <a href="@Url.Action("Services", "Passenger")"><span>خدمات الركاب</span><i class="fas fa-car"></i></a>
+            <a href="@Url.Action("CreateShipment", "Passenger")"><span>إرسال طلب شحن</span><i class="fas fa-box"></i></a>
+            <div class="sidebar-category">الملف الشخصي</div>
+            <a href="@Url.Action("Index", "Profile")"><span>المعلومات الشخصية</span><i class="fas fa-user"></i></a>
+            <a href="@Url.Action("Security", "Profile")"><span>الأمان وكلمة المرور</span><i class="fas fa-lock"></i></a>
+            <a href="@Url.Action("Index", "Vehicle")"><span>السيارات</span><i class="fas fa-car"></i></a>
+            <a href="@Url.Action("Files", "Profile")"><span>الملفات والصور</span><i class="fa-regular fa-file"></i></a>
+            <div class="sidebar-category">المالية</div>
+            <a href="@Url.Action("Index", "Balance")"><span>الرصيد والمعاملات</span><i class="fas fa-dollar-sign"></i></a>
+            <a href="@Url.Action("Index", "Fine")"><span>الغرامات</span><i class="fas fa-exclamation-triangle"></i></a>
+            <a href="@Url.Action("Index", "Notification")" class="current"><span>إشعاراتي</span><i class="fa-regular fa-bell"></i></a>
+        </div>
+        <div class="sidebar-footer">
+            <form asp-action="Logout" asp-controller="Auth" method="post" id="logoutForm" style="display:none;">
+                @Html.AntiForgeryToken()
+            </form>
+            <a href="javascript:void(0);" onclick="document.getElementById('logoutForm').submit();" style="color: #DC2626;"><span>تسجيل الخروج</span><i class="fas fa-right-from-bracket" style="color: #DC2626;"></i></a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="section-card">
+            <div class="title-container">
+                <div class="title">🔔 الإشعارات الواردة</div>
+                @if (Model.UnreadCount > 0)
+                {
+                    <form asp-action="MarkAllRead" asp-controller="Notification" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn-mark-all">
+                            <i class="fas fa-check-double"></i> تحديد الكل كمقروء
+                        </button>
+                    </form>
+                }
+            </div>
+            
+            @if (Model.Notifications.Any())
+            {
+                @foreach (var n in Model.Notifications)
+                {
+                    <div class="notif-item @(n.IsRead ? "" : "unread")">
+                        <div class="notif-icon"><i class="@n.IconClass"></i></div>
+                        <div class="notif-text">
+                            <h4>
+                                @n.Title
+                                @if (!n.IsRead)
+                                {
+                                    <span class="unread-dot" title="غير مقروء"></span>
+                                }
+                            </h4>
+                            <p>@n.Message</p>
+                            <span class="notif-time">@n.TimeAgoText</span>
+                        </div>
+                        @if (!n.IsRead && n.NotificationId > 0)
+                        {
+                            <form asp-action="MarkRead" asp-controller="Notification" asp-route-id="@n.NotificationId" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn-read-single" title="تحديد كمقروء">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                            </form>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fa-regular fa-bell-slash"></i>
+                    <p>لا توجد إشعارات واردة حالياً.</p>
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("active");
+            document.getElementById("overlay").classList.toggle("active");
+        }
+    </script>
+</body>
+</html>

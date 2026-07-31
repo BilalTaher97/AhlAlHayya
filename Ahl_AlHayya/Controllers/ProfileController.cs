@@ -63,5 +63,88 @@ namespace Ahl_AlHayya.Controllers
             TempData["SuccessMessage"] = "تم حفظ التغييرات بنجاح!";
             return RedirectToAction(nameof(Index));
         }
+
+        [HttpGet]
+        [Route("profile/security")]
+        public IActionResult Security()
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            if (!userId.HasValue)
+                return RedirectToAction("Login", "Auth");
+
+            return View(new ChangePasswordViewModel());
+        }
+
+        [HttpGet]
+        [Route("profile/files")]
+        public IActionResult Files()
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            if (!userId.HasValue)
+                return RedirectToAction("Login", "Auth");
+
+            return View();
+        }
+
+        [HttpPost]
+        [Route("profile/upload-files")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UploadFile(IFormFile? idCardFront, IFormFile? driverLicense, [FromServices] IWebHostEnvironment env)
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            if (!userId.HasValue)
+                return RedirectToAction("Login", "Auth");
+
+            if (idCardFront == null && driverLicense == null)
+            {
+                ModelState.AddModelError("", "الرجاء اختيار ملف واحد على الأقل.");
+                return View("Files");
+            }
+
+            var uploadsFolder = Path.Combine(env.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"), "uploads", "documents");
+            if (!Directory.Exists(uploadsFolder))
+            {
+                Directory.CreateDirectory(uploadsFolder);
+            }
+
+            var (_, driver) = await _profileService.UpdateDriverDocumentsAsync(userId.Value, idCardFront, driverLicense, uploadsFolder);
+            
+            if (driver)
+            {
+                TempData["SuccessMessage"] = "تم رفع الملفات بنجاح. سيتم مراجعتها من قبل الإدارة.";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "حدث خطأ أثناء حفظ الملفات.";
+            }
+
+            return RedirectToAction(nameof(Files));
+        }
+
+        [HttpPost]
+        [Route("profile/change-password")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            if (!userId.HasValue)
+                return RedirectToAction("Login", "Auth");
+
+            if (!ModelState.IsValid)
+            {
+                return View("Security", model);
+            }
+
+            var (success, errorMessage) = await _profileService.ChangePasswordAsync(userId.Value, model.CurrentPassword, model.NewPassword);
+
+            if (!success)
+            {
+                ModelState.AddModelError(string.Empty, errorMessage ?? "حدث خطأ أثناء تغيير كلمة المرور.");
+                return View("Security", model);
+            }
+
+            TempData["SuccessMessage"] = "تم تغيير كلمة المرور بنجاح!";
+            return RedirectToAction(nameof(Security));
+        }
     }
 }

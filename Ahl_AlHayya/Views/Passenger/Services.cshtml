@@ -1,0 +1,102 @@
+@model Ahl_AlHayya.Models.BookingRequestViewModel
+@{
+    ViewData["Title"] = "خدماتنا - أهل الهية";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خدماتنا - أهل الهية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnSA4kQA3DFUSiSrVFNQH1MvsUVB8rCTHKwXBr7PPxgA&s=10">
+    <style>
+        :root { --primary: #064E3B; --secondary: #10B981; --background: #F0FDF4; --white: #ffffff; --dark: #1F2937; --gray: #6B7280; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background: var(--background); color: var(--dark); padding: 30px 0; }
+        .container { width: 90%; max-width: 900px; margin: auto; }
+        .back-link { display: inline-flex; align-items: center; gap: 8px; color: var(--primary); text-decoration: none; font-weight: bold; margin-bottom: 20px; cursor: pointer; }
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px; }
+        .service-card { background: var(--white); border-radius: 20px; padding: 25px; text-align: center; box-shadow: 0 4px 12px rgba(6, 78, 59, .08); border: 2px solid transparent; transition: 0.3s; cursor: pointer; }
+        .service-card:hover, .service-card.active { border-color: var(--secondary); transform: translateY(-5px); }
+        .service-card i { font-size: 40px; color: var(--primary); margin-bottom: 15px; }
+        .service-card h3 { font-size: 20px; color: var(--primary); margin-bottom: 10px; }
+        .service-card p { color: var(--gray); font-size: 14px; line-height: 1.6; }
+        .booking-section { background: var(--white); border-radius: 20px; padding: 30px; margin-top: 30px; box-shadow: 0 4px 12px rgba(6, 78, 59, .08); }
+        .title { font-size: 22px; font-weight: bold; color: var(--primary); margin-bottom: 20px; border-bottom: 2px solid #E5E7EB; padding-bottom: 10px; }
+        label { display: block; font-size: 15px; font-weight: 600; margin: 15px 0 8px; }
+        input, select { width: 100%; padding: 14px; border: 1.5px solid #D1D5DB; border-radius: 12px; font-size: 16px; outline: none; }
+        input:focus, select:focus { border-color: var(--secondary); }
+        .btn-submit { background: var(--primary); color: white; border: none; padding: 14px; font-size: 16px; font-weight: bold; border-radius: 12px; cursor: pointer; width: 100%; margin-top: 25px; transition: .3s; }
+        .btn-submit:hover { background: #043e2f; }
+        .success-msg { background-color: #D1FAE5; color: #065F46; padding: 15px; border-radius: 10px; margin-bottom: 20px; text-align: center; font-weight: bold; }
+        .error-msg { background-color: #FEE2E2; color: #991B1B; padding: 15px; border-radius: 10px; margin-bottom: 20px; text-align: center; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a class="back-link" href="@Url.Action("Index", "Dashboard")"><i class="fas fa-arrow-right"></i> العودة للرئيسية</a>
+
+        <div class="services-grid">
+            <div class="service-card active" onclick="selectService('مشاوير عادية', this)">
+                <i class="fas fa-car"></i>
+                <h3>المشاوير</h3>
+                <p>تنقل يومي مريح وآمن وبأسعار تناسب الجميع داخل وخارج المدينة.</p>
+            </div>
+            <div class="service-card" onclick="selectService('توصيل طلبات', this)">
+                <i class="fas fa-box"></i>
+                <h3>التوصيل</h3>
+                <p>خدمة توصيل سريعة وموثوقة لجميع الطرود والطلبات إلى باب بيتك.</p>
+            </div>
+            <div class="service-card" onclick="selectService('مشاوير VIP', this)">
+                <i class="fas fa-crown"></i>
+                <h3>مشاوير VIP</h3>
+                <p>تجربة تنقل فاخرة بسيارات حديثة ومميزة لراحتك الكاملة.</p>
+            </div>
+        </div>
+
+        <div class="booking-section">
+            <div class="title" id="bookingTitle">✨ حجز خدمة: مشاوير عادية</div>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="success-msg">@TempData["SuccessMessage"]</div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="error-msg">@TempData["ErrorMessage"]</div>
+            }
+
+            <form asp-action="Book" asp-controller="Passenger" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="ServiceType" id="serviceTypeInput" value="مشاوير عادية" />
+
+                <label asp-for="PickupLocation">نقطة الانطلاق *</label>
+                <input asp-for="PickupLocation" placeholder="حدد موقعك الحالي" required />
+
+                <label asp-for="Destination">الوجهة المقصودة *</label>
+                <input asp-for="Destination" placeholder="إلى أين تريد الذهاب؟" required />
+
+                <label asp-for="TripDate">موعد الرحلة *</label>
+                <input asp-for="TripDate" type="datetime-local" required />
+
+                <button type="submit" class="btn-submit">تأكيد طلب الحجز</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function selectService(name, el) {
+            document.getElementById('bookingTitle').innerText = '✨ حجز خدمة: ' + name;
+            document.getElementById('serviceTypeInput').value = name;
+            var cards = document.querySelectorAll('.service-card');
+            cards.forEach(function(card) { card.classList.remove('active'); });
+            el.classList.add('active');
+        }
+    </script>
+</body>
+</html>

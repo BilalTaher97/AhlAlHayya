@@ -1,0 +1,124 @@
+@model Ahl_AlHayya.Models.DriverRegisterViewModel
+
+@{
+    ViewData["Title"] = "انضم كـ كابتن - أهل الهية";
+    Layout = null; // standalone
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>انضم كـ كابتن - أهل الهية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnSA4kQA3DFUSiSrVFNQH1MvsUVB8rCTHKwXBr7PPxgA&s=10">
+    <style>
+        :root { --primary: #064E3B; --secondary: #10B981; --background: #F0FDF4; --white: #ffffff; --dark: #1F2937; --gray: #6B7280; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background: var(--background); color: var(--dark); padding: 30px 0; }
+        .container { width: 95%; max-width: 650px; margin: auto; }
+        .back-link { display: inline-flex; align-items: center; gap: 8px; color: var(--primary); text-decoration: none; font-weight: bold; margin-bottom: 20px; cursor: pointer; }
+        .section-card { background: white; border-radius: 20px; padding: 30px; box-shadow: 0 4px 12px rgba(6, 78, 59, .08); }
+        .title { font-size: 22px; font-weight: bold; color: var(--primary); margin-bottom: 20px; border-bottom: 2px solid #E5E7EB; padding-bottom: 10px; }
+        label { display: block; font-size: 15px; font-weight: 600; margin: 15px 0 8px; }
+        input, select { width: 100%; padding: 14px; border: 1.5px solid #D1D5DB; border-radius: 12px; font-size: 16px; outline: none; }
+        .file-upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px; }
+        .file-box { border: 2px dashed #D1D5DB; padding: 15px; border-radius: 12px; text-align: center; cursor: pointer; background: #F9FAFB; font-size: 14px; }
+        .file-box:hover { border-color: var(--secondary); }
+        .file-box input { display: none; }
+        .btn-submit { background: var(--primary); color: white; border: none; padding: 14px; font-size: 16px; font-weight: bold; border-radius: 12px; cursor: pointer; width: 100%; margin-top: 25px; transition: .3s; }
+        .btn-submit:hover { background: #043e2f; }
+        .field-error { color: #ef4444; font-size: 13px; margin-top: 5px; display: block; text-align: right; }
+        .alert-danger { background: #fdecea; color: #c0392b; border: 1px solid #f5c6cb; border-radius: 12px; padding: 15px; margin-bottom: 20px; font-size: 15px; text-align: right; }
+        .file-selected { border-color: var(--secondary); background: #ecfdf5; color: var(--primary); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a class="back-link" onclick="window.history.back();"><i class="fas fa-arrow-right"></i> العودة</a>
+        <div class="section-card">
+            <div class="title"><i class="fas fa-id-card"></i> طلب انضمام كابتن جديد</div>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert-danger">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <div>@error.ErrorMessage</div>
+                    }
+                </div>
+            }
+
+            <form asp-action="DriverRegister" asp-controller="Auth" method="post" enctype="multipart/form-data" novalidate id="driverRegForm">
+                @Html.AntiForgeryToken()
+
+                <label>الاسم رباعي *</label>
+                <input type="text" asp-for="FullName" placeholder="أدخل اسمك الكامل" required>
+                <span asp-validation-for="FullName" class="field-error"></span>
+
+                <label>رقم الهاتف *</label>
+                <input type="tel" asp-for="Phone" placeholder="07XXXXXXXX" required>
+                <span asp-validation-for="Phone" class="field-error"></span>
+
+                <label>البريد الإلكتروني (اختياري)</label>
+                <input type="email" asp-for="Email" placeholder="example@domain.com">
+                <span asp-validation-for="Email" class="field-error"></span>
+
+                <label>كلمة المرور *</label>
+                <input type="password" asp-for="Password" placeholder="أدخل كلمة المرور" required>
+                <span asp-validation-for="Password" class="field-error"></span>
+
+                <label>نوع ونوع السيارة وموديلها *</label>
+                <input type="text" asp-for="CarDescription" placeholder="مثال: تويوتا بريوس 2020" required>
+                <span asp-validation-for="CarDescription" class="field-error"></span>
+
+                <label>رفع الوثائق المطلوبة (صور واضحة) *</label>
+                <div class="file-upload-grid">
+                    <div class="file-box" id="licenseBox" onclick="document.getElementById('licenseFileInput').click()">
+                        <i class="fas fa-address-card" id="licenseIcon"></i> <p id="licenseText">رخصة القيادة</p>
+                        <input type="file" asp-for="LicenseFile" id="licenseFileInput" required accept="image/*" onchange="fileChanged('licenseFileInput', 'licenseBox', 'licenseText', 'licenseIcon', 'رخصة القيادة')">
+                    </div>
+                    <div class="file-box" id="regBox" onclick="document.getElementById('regFileInput').click()">
+                        <i class="fas fa-car-rear" id="regIcon"></i> <p id="regText">رخصة السيارة</p>
+                        <input type="file" asp-for="RegistrationFile" id="regFileInput" required accept="image/*" onchange="fileChanged('regFileInput', 'regBox', 'regText', 'regIcon', 'رخصة السيارة')">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 20px;">
+                    <span asp-validation-for="LicenseFile" class="field-error" style="flex: 1;"></span>
+                    <span asp-validation-for="RegistrationFile" class="field-error" style="flex: 1;"></span>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submitBtn">تقديم طلب الانضمام</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function fileChanged(inputId, boxId, textId, iconId, defaultText) {
+            const input = document.getElementById(inputId);
+            const box = document.getElementById(boxId);
+            const textEl = document.getElementById(textId);
+            const icon = document.getElementById(iconId);
+
+            if (input.files && input.files.length > 0) {
+                const fileName = input.files[0].name;
+                textEl.textContent = fileName.length > 15 ? fileName.substring(0, 12) + "..." : fileName;
+                box.classList.add("file-selected");
+                icon.style.color = "#10B981";
+            } else {
+                textEl.textContent = defaultText;
+                box.classList.remove("file-selected");
+                icon.style.color = "";
+            }
+        }
+
+        document.getElementById('driverRegForm').addEventListener('submit', function() {
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.textContent = 'جاري تقديم الطلب...';
+        });
+    </script>
+</body>
+</html>

@@ -28,5 +28,30 @@ namespace Ahl_AlHayya.Services.Interfaces
         /// Returns true if the given phone number is already registered.
         /// </summary>
         Task<bool> IsPhoneTakenAsync(string phone);
+
+        /// <summary>
+        /// Registers a driver using the simplified driver registration form.
+        /// </summary>
+        Task<(bool Success, string? ErrorMessage)> RegisterDriverSimplifiedAsync(DriverRegisterViewModel model);
+
+        /// <summary>
+        /// Logs in a driver using either phone number or email.
+        /// </summary>
+        Task<User?> LoginDriverAsync(string identifier, string password);
+
+        /// <summary>
+        /// Logs in an admin specifically using email.
+        /// </summary>
+        Task<User?> LoginAdminAsync(string email, string password);
+
+        /// <summary>
+        /// Registers a user (Passenger) using the simplified user registration form.
+        /// </summary>
+        Task<(bool Success, string? ErrorMessage)> RegisterUserSimplifiedAsync(UserRegisterViewModel model);
+
+        /// <summary>
+        /// Logs in a user (Passenger) using either phone number or email.
+        /// </summary>
+        Task<User?> LoginUserAsync(string identifier, string password);
     }
 }

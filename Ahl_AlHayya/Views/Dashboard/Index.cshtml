@@ -556,9 +556,19 @@
                 <i class="fas fa-house"></i>
                 <span>الرئيسية</span>
             </a>
-            <a href="#">
+            <a href="@Url.Action("Index", "Notification")">
                 <i class="fa-regular fa-bell"></i>
                 <span>إشعاراتي</span>
+            </a>
+            
+            <div class="sidebar-category">الخدمات</div>
+            <a href="@Url.Action("Services", "Passenger")">
+                <i class="fas fa-car"></i>
+                <span>خدمات الركاب</span>
+            </a>
+            <a href="@Url.Action("CreateShipment", "Passenger")">
+                <i class="fas fa-box"></i>
+                <span>إرسال طلب شحن</span>
             </a>
             
             <div class="sidebar-category">الملف الشخصي</div>
@@ -566,34 +576,34 @@
                 <i class="fas fa-user"></i>
                 <span>المعلومات الشخصية</span>
             </a>
-            <a href="#">
+            <a href="@Url.Action("Security", "Profile")">
                 <i class="fas fa-lock"></i>
                 <span>الأمان وكلمة المرور</span>
             </a>
-            <a href="#">
-                <i class="fas fa-exchange-alt"></i>
+            <a href="@Url.Action("Index", "Vehicle")">
+                <i class="fas fa-car"></i>
                 <span>السيارات</span>
             </a>
-            <a href="#">
+            <a href="@Url.Action("Files", "Profile")">
                 <i class="fa-regular fa-file"></i>
                 <span>الملفات والصور</span>
             </a>
 
             <div class="sidebar-category">المالية</div>
-            <a href="#">
+            <a href="@Url.Action("Index", "Balance")">
                 <i class="fas fa-dollar-sign"></i>
                 <span>الرصيد والمعاملات</span>
             </a>
-            <a href="#">
+            <a href="@Url.Action("Index", "Fine")">
                 <i class="fas fa-exclamation-triangle"></i>
                 <span>الغرامات</span>
             </a>
-            <a href="#">
+            <a href="@Url.Action("Index", "Rating")">
                 <i class="fa-regular fa-star"></i>
-                <span> تقييمي </span>
+                <span> تقييماتي الواردة </span>
             </a>
-            <a href="#">
-                <i class="fa-solid fa-star-half-stroke"></i>
+            <a href="@Url.Action("RatePassenger", "Rating")">
+                <i class="fas fa-user-check"></i>
                 <span>تقييم الركاب</span>
             </a>
         </div>
@@ -729,19 +739,19 @@
                 <a href="@Url.Action("Index", "Profile")" class="link-item">
                     <span>تحديث المعلومات الشخصية</span>
                 </a>
-                <a href="#" class="link-item">
+                <a href="@Url.Action("Security", "Profile")" class="link-item">
                     <span>تغيير كلمة المرور</span>
                 </a>
-                <a href="#" class="link-item">
+                <a href="@Url.Action("Index", "Vehicle")" class="link-item">
                     <span>إدارة السيارات</span>
                 </a>
-                <a href="#" class="link-item">
+                <a href="@Url.Action("Files", "Profile")" class="link-item">
                     <span>إدارة الملفات</span>
                 </a>
-                <a href="#" class="link-item">
+                <a href="@Url.Action("Index", "Balance")" class="link-item">
                     <span>الرصيد والمعاملات</span>
                 </a>
-                <a href="#" class="link-item">
+                <a href="@Url.Action("Orders", "Passenger")" class="link-item">
                     <span>طلباتي</span>
                 </a>
             </div>

@@ -1,0 +1,245 @@
+@model Ahl_AlHayya.Models.UserRegisterViewModel
+@{
+    ViewData["Title"] = "إنشاء حساب راكب";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إنشاء حساب جديد - أهل الهية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root {
+            --primary: #064E3B;
+            --secondary: #10B981;
+            --background: #F0FDF4;
+            --white: #ffffff;
+            --gray: #6B7280;
+            --dark: #1F2937;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            color: var(--dark);
+            padding: 20px;
+        }
+
+        .register-container {
+            background: var(--white);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(6, 78, 59, 0.1);
+        }
+
+        .register-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .register-header h2 {
+            color: var(--primary);
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .register-header p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: right;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9CA3AF;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 12px 40px 12px 15px;
+            border: 1px solid #D1D5DB;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-wrapper input:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .btn-submit {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background: #047857;
+        }
+
+        .links-group {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .links-group a {
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .links-group a:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+
+        .validation-summary-errors {
+            background-color: #FEE2E2;
+            color: #991B1B;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            text-align: right;
+        }
+
+        .validation-summary-errors ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-header">
+            <h2>إنشاء حساب راكب</h2>
+            <p>انضم إلينا الآن للبدء بحجز رحلاتك بسهولة</p>
+        </div>
+
+        <form asp-action="UserRegister" asp-controller="Auth" method="post" id="registerForm">
+            @Html.AntiForgeryToken()
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="validation-summary-errors">
+                    <ul>
+                        @foreach (var modelState in ViewData.ModelState.Values)
+                        {
+                            foreach (var error in modelState.Errors)
+                            {
+                                <li>@error.ErrorMessage</li>
+                            }
+                        }
+                    </ul>
+                </div>
+            }
+
+            <div class="form-group">
+                <label asp-for="FullName"></label>
+                <div class="input-wrapper">
+                    <i class="fas fa-user"></i>
+                    <input asp-for="FullName" placeholder="ادخل اسمك الرباعي" required />
+                </div>
+                <span asp-validation-for="FullName" class="text-danger" style="font-size: 12px; color: #DC2626;"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PhoneNumber"></label>
+                <div class="input-wrapper">
+                    <i class="fas fa-phone"></i>
+                    <input asp-for="PhoneNumber" placeholder="07xxxxxxxx" required />
+                </div>
+                <span asp-validation-for="PhoneNumber" class="text-danger" style="font-size: 12px; color: #DC2626;"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Email"></label>
+                <div class="input-wrapper">
+                    <i class="fas fa-envelope"></i>
+                    <input asp-for="Email" type="email" placeholder="example@email.com" required />
+                </div>
+                <span asp-validation-for="Email" class="text-danger" style="font-size: 12px; color: #DC2626;"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Password"></label>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock"></i>
+                    <input asp-for="Password" type="password" placeholder="••••••••" required />
+                </div>
+                <span asp-validation-for="Password" class="text-danger" style="font-size: 12px; color: #DC2626;"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ConfirmPassword"></label>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock"></i>
+                    <input asp-for="ConfirmPassword" type="password" placeholder="••••••••" required />
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="text-danger" style="font-size: 12px; color: #DC2626;"></span>
+            </div>
+
+            <button type="submit" class="btn-submit">إنشاء الحساب</button>
+        </form>
+
+        <div class="links-group">
+            <a href="@Url.Action("Login", "Auth")">لديك حساب بالفعل؟ تسجيل الدخول</a>
+        </div>
+    </div>
+
+    <!-- Scripts for validation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.3/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 
@@ -48,6 +48,12 @@ public partial class AppDbContext : DbContext
     public virtual DbSet<Vehicle> Vehicles { get; set; }
 
     public virtual DbSet<VehicleType> VehicleTypes { get; set; }
+
+    public virtual DbSet<WithdrawalRequest> WithdrawalRequests { get; set; }
+
+    public virtual DbSet<DepositRequest> DepositRequests { get; set; }
+
+    public virtual DbSet<Fine> Fines { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
@@ -99,6 +105,8 @@ public partial class AppDbContext : DbContext
 
             entity.Property(e => e.IsAvailable).HasDefaultValue(true);
             entity.Property(e => e.LicenseNumber).HasMaxLength(100);
+            entity.Property(e => e.IdCardImage).HasMaxLength(250);
+            entity.Property(e => e.DriverLicenseImage).HasMaxLength(250);
             entity.Property(e => e.Rating)
                 .HasDefaultValue(5.00m)
                 .HasColumnType("decimal(3, 2)");
@@ -330,6 +338,22 @@ public partial class AppDbContext : DbContext
             entity.HasIndex(e => e.TypeName, "UQ__VehicleT__D4E7DFA8B35A8480").IsUnique();
 
             entity.Property(e => e.TypeName).HasMaxLength(100);
+        });
+
+        modelBuilder.Entity<WithdrawalRequest>(entity =>
+        {
+            entity.HasKey(e => e.RequestId);
+            entity.Property(e => e.RecipientType).HasMaxLength(50);
+            entity.Property(e => e.AccountNumber).HasMaxLength(150);
+            entity.Property(e => e.Amount).HasColumnType("decimal(10,2)");
+            entity.Property(e => e.Status).HasMaxLength(50).HasDefaultValue("Pending");
+            entity.Property(e => e.Notes).HasMaxLength(500);
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())").HasColumnType("datetime");
+            entity.Property(e => e.ReviewedAt).HasColumnType("datetime");
+            entity.HasOne(e => e.User).WithMany()
+                  .HasForeignKey(e => e.UserId)
+                  .OnDelete(DeleteBehavior.ClientSetNull)
+                  .HasConstraintName("FK_WithdrawalRequests_Users");
         });
 
         OnModelCreatingPartial(modelBuilder);

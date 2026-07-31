@@ -1,0 +1,554 @@
+@model Ahl_AlHayya.Models.PassengerOrdersViewModel
+@{
+    ViewData["Title"] = "طلباتي - أهل الهية";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طلباتي - أهل الهية</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnSA4kQA3DFUSiSrVFNQH1MvsUVB8rCTHKwXBr7PPxgA&s=10">
+  
+    <style>
+        :root {
+            --primary: #064E3B;
+            --secondary: #10B981;
+            --background: #F0FDF4;
+            --white: #ffffff;
+            --gray: #6B7280;
+            --dark: #1F2937;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--dark);
+        }
+
+        /* Header */
+        header {
+            background: var(--white);
+            height: 70px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 25px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, .08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo h2 {
+            font-size: 24px;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .menu {
+            font-size: 26px;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: -310px;
+            width: 300px;
+            height: 100%;
+            background: #fff;
+            box-shadow: -5px 0 25px rgba(6, 78, 59, 0.15);
+            transition: .4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar.active {
+            right: 0;
+        }
+
+        .sidebar-header {
+            background: var(--primary);
+            color: white;
+            padding: 25px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-brand {
+            text-align: right;
+        }
+
+        .sidebar-brand h2 {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .sidebar-brand p {
+            font-size: 14px;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+
+        .close-btn {
+            font-size: 22px;
+            cursor: pointer;
+            padding: 5px;
+            transition: .2s;
+        }
+
+        .close-btn:hover {
+            opacity: 0.8;
+        }
+
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px 0;
+        }
+
+        .sidebar-category {
+            font-size: 14px;
+            color: #9CA3AF;
+            padding: 15px 25px 5px;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 15px;
+            padding: 14px 25px;
+            text-decoration: none;
+            color: #4B5563;
+            font-size: 16px;
+            transition: .2s;
+        }
+
+        .sidebar a i {
+            font-size: 18px;
+            color: #4B5563;
+            width: 25px;
+            text-align: center;
+        }
+
+        .sidebar a:hover {
+            background: #ECFDF5; 
+            color: var(--primary);
+        }
+
+        .sidebar a:hover i {
+            color: var(--primary);
+        }
+
+        .sidebar a.current {
+            background: #D1FAE5; 
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid #E5E7EB;
+            padding: 10px 0;
+            background: #FFF;
+        }
+
+        .sidebar-footer a {
+            color: #DC2626; 
+        }
+
+        .sidebar-footer a i {
+            color: #DC2626;
+        }
+
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(6, 78, 59, 0.25); 
+            display: none;
+            z-index: 998;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* Main Container */
+        .container {
+            width: 95%;
+            max-width: 900px;
+            margin: 30px auto;
+            padding-bottom: 30px;
+        }
+
+        /* Section Cards & Forms */
+        .section-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(6, 78, 59, .08);
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 25px;
+            border-bottom: 2px solid #E5E7EB;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        label {
+            display: block;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 15px 0 8px;
+            color: var(--dark);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1.5px solid #D1D5DB;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+            transition: .3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        textarea {
+            height: 110px;
+            resize: vertical;
+        }
+
+        /* زر الإرسال الموحد للنموذج */
+        .btn-submit {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: .3s;
+        }
+
+        .btn-submit:hover {
+            background: #043e2f;
+        }
+
+        /* Orders List */
+        .orders-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .order {
+            border: 1.5px solid #E5E7EB;
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 16px;
+            background: #F9FAFB;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s ease;
+        }
+
+        .order:hover {
+            border-color: var(--secondary);
+            background: #FFF;
+        }
+
+        .order-info {
+            text-align: right;
+        }
+
+        .amount {
+            color: var(--primary);
+            font-size: 22px;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* Status Badges */
+        .order-status {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-approved {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        .status-pending {
+            background: #FEF9C3;
+            color: #854D0E;
+        }
+
+        .status-rejected {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .alert-success {
+            background: #D1FAE5;
+            color: #065F46;
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .alert-danger {
+            background: #FEE2E2;
+            color: #991B1B;
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        /* Responsive Media Queries */
+        @@media(max-width: 768px) {
+            .logo h2 { font-size: 20px; }
+            .sidebar { width: 280px; }
+            .order { flex-direction: column; align-items: flex-start; gap: 15px; }
+        }
+
+        @@media(max-width: 480px) {
+            .container { width: 92%; }
+            .section-card { padding: 20px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            <h2>طلباتي - أهل الهية</h2>
+        </div>
+        <div class="menu" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </div>
+    </header>
+
+    <div id="overlay" class="overlay" onclick="toggleSidebar()"></div>
+    
+    <div id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="close-btn" onclick="toggleSidebar()">
+                <i class="fas fa-times"></i>
+            </div>
+            <div class="sidebar-brand">
+                <h2>أهل الهية</h2>
+                <p>لوحة التحكم</p>
+            </div>
+        </div>
+
+        <div class="sidebar-content">
+            <a href="@Url.Action("Index", "Dashboard")">
+                <i class="fas fa-house"></i>
+                <span>الرئيسية</span>
+            </a>
+            <a href="@Url.Action("Services", "Passenger")">
+                <i class="fas fa-hand-holding-hand"></i>
+                <span>خدماتنا</span>
+            </a>
+            <a href="@Url.Action("CreateShipment", "Passenger")">
+                <i class="fas fa-box"></i>
+                <span>إرسال طلب شحن</span>
+            </a>
+            <a href="@Url.Action("Orders", "Passenger")" class="current">
+                <i class="fas fa-receipt"></i>
+                <span>طلباتي</span>
+            </a>
+            <a href="@Url.Action("Index", "Notification")">
+                <i class="fa-regular fa-bell"></i>
+                <span>إشعاراتي</span>
+            </a>
+            
+            <div class="sidebar-category">الملف الشخصي</div>
+            <a href="@Url.Action("Index", "Profile")">
+                <i class="fas fa-user"></i>
+                <span>المعلومات الشخصية</span>
+            </a>
+            <a href="@Url.Action("Security", "Profile")">
+                <i class="fas fa-lock"></i>
+                <span>الأمان وكلمة المرور</span>
+            </a>
+            <a href="@Url.Action("Files", "Profile")">
+                <i class="fa-regular fa-file"></i>
+                <span>الملفات والصور</span>
+            </a>
+
+            <div class="sidebar-category">المالية</div>
+            <a href="@Url.Action("Index", "Balance")">
+                <i class="fas fa-dollar-sign"></i>
+                <span>الرصيد والمعاملات</span>
+            </a>
+            <a href="@Url.Action("Index", "Fine")">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>الغرامات</span>
+            </a>
+            <a href="@Url.Action("Index", "Rating")">
+                <i class="fa-regular fa-star"></i>
+                <span> تقييمي </span>
+            </a>
+        </div>
+
+        <div class="sidebar-footer">
+            <form asp-action="Logout" asp-controller="Auth" method="post" id="logoutForm">
+                @Html.AntiForgeryToken()
+                <a href="#" onclick="document.getElementById('logoutForm').submit();">
+                    <i class="fas fa-right-from-bracket"></i>
+                    <span>تسجيل الخروج</span>
+                </a>
+            </form>
+        </div>
+    </div>
+
+    <div class="container">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert-success">@TempData["SuccessMessage"]</div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert-danger">@TempData["ErrorMessage"]</div>
+        }
+
+        <!-- خانة إنشاء طلب جديد المضافة حديثاً في الأعلى -->
+        <div class="section-card">
+            <div class="title">
+                <i class="fa-solid fa-plus-circle"></i> إنشاء طلب شحن رصيد جديد
+            </div>
+            
+            <form asp-action="CreateDeposit" asp-controller="Passenger" method="post">
+                @Html.AntiForgeryToken()
+
+                <label>المبلغ (JOD) *</label>
+                <input type="number" name="Amount" step="0.01" min="0.5" placeholder="أدخل المبلغ المطلوب شحنه" required>
+
+                <label>طريقة الدفع</label>
+                <select name="PaymentMethod">
+                    <option value="نقدي">نقدي</option>
+                    <option value="CliQ">CliQ</option>
+                </select>
+
+                <label>ملاحظات</label>
+                <textarea name="Notes" placeholder="ملاحظات إضافية أو تفاصيل الحوالة (اختياري)"></textarea>
+
+                <button type="submit" class="btn-submit">إرسال طلب الشحن</button>
+            </form>
+        </div>
+        
+        <!-- سجل الطلبات السابقة في الأسفل -->
+        <div class="section-card">
+            <div class="title">
+                <i class="fa-solid fa-clock-rotate-left"></i> سجل طلبات الشحن السابقة
+            </div>
+            
+            <div class="orders-list">
+                @if (Model?.PreviousOrders != null && Model.PreviousOrders.Any())
+                {
+                    @foreach (var order in Model.PreviousOrders)
+                    {
+                        <div class="order">
+                            <div class="order-info">
+                                <span class="amount">@order.Amount.ToString("0.00") JOD</span>
+                                <div class="order-details">
+                                    <strong>طريقة الدفع:</strong> @order.PaymentMethod <br>
+                                    <strong>التاريخ:</strong> @order.CreatedAt.ToString("yyyy/MM/dd HH:mm") <br>
+                                    @if (!string.IsNullOrEmpty(order.Notes))
+                                    {
+                                        <strong>ملاحظات:</strong> @order.Notes
+                                    }
+                                </div>
+                            </div>
+                            @if (order.Status == "Approved" || order.Status == "تمت الموافقة")
+                            {
+                                <span class="order-status status-approved">تمت الموافقة</span>
+                            }
+                            @if (order.Status == "Pending" || order.Status == "قيد الانتظار")
+                            {
+                                <span class="order-status status-pending">قيد الانتظار</span>
+                            }
+                            @if (order.Status == "Rejected" || order.Status == "مرفوض")
+                            {
+                                <span class="order-status status-rejected">مرفوض</span>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div style="text-align: center; color: var(--gray); padding: 20px;">
+                        لا توجد طلبات شحن سابقة.
+                    </div>
+                }
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("active");
+            document.getElementById("overlay").classList.toggle("active");
+        }
+
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") {
+                document.getElementById("sidebar").classList.remove("active");
+                document.getElementById("overlay").classList.remove("active");
+            }
+        });
+    </script>
+</body>
+
+</html>

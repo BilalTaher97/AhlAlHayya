@@ -37,6 +37,30 @@ builder.Services.AddScoped<IDashboardService,    DashboardService>();
 builder.Services.AddScoped<IProfileRepository, ProfileRepository>();
 builder.Services.AddScoped<IProfileService,    ProfileService>();
 
+// ── Balance Repositories & Services ──────────────────────────────────────────
+builder.Services.AddScoped<IBalanceRepository, BalanceRepository>();
+builder.Services.AddScoped<IBalanceService,    BalanceService>();
+
+// ── Notification Repositories & Services ──────────────────────────────────────
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+builder.Services.AddScoped<INotificationService,    NotificationService>();
+
+// ── Vehicle Repositories & Services ───────────────────────────────────────────
+builder.Services.AddScoped<IVehicleRepository, VehicleRepository>();
+builder.Services.AddScoped<IVehicleService,    VehicleService>();
+
+// ── Fine Repositories & Services ──────────────────────────────────────────────
+builder.Services.AddScoped<IFineRepository, FineRepository>();
+builder.Services.AddScoped<IFineService,    FineService>();
+
+// ── Rating Repositories & Services ────────────────────────────────────────────
+builder.Services.AddScoped<IRatingRepository, RatingRepository>();
+builder.Services.AddScoped<IRatingService,    RatingService>();
+
+// ── Passenger Repositories & Services ─────────────────────────────────────────
+builder.Services.AddScoped<IPassengerRepository, PassengerRepository>();
+builder.Services.AddScoped<IPassengerService,    PassengerService>();
+
 // ─────────────────────────────────────────────────────────────────────────────
 var app = builder.Build();
 

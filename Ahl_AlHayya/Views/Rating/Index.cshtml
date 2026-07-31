@@ -1,0 +1,178 @@
+@model Ahl_AlHayya.Models.RatingViewModel
+
+@{
+    ViewData["Title"] = "أهل الهية - تقييماتي الواردة";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnSA4kQA3DFUSiSrVFNQH1MvsUVB8rCTHKwXBr7PPxgA&s=10">
+  
+    <style>
+        :root { 
+            --primary: #064E3B; 
+            --secondary: #10B981; 
+            --background: #F0FDF4; 
+            --white: #ffffff; 
+            --gray: #6B7280; 
+            --dark: #1F2937; 
+            --stars-color: #F59E0B; 
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background: var(--background); color: var(--dark); }
+        
+        /* Header & Sidebar */
+        header { background: var(--white); height: 70px; display: flex; justify-content: space-between; align-items: center; padding: 0 25px; box-shadow: 0 3px 10px rgba(0,0,0,.04); position: sticky; top: 0; z-index: 100; }
+        .logo h2 { font-size: 24px; color: var(--primary); font-weight: bold; }
+        .menu { font-size: 26px; color: var(--primary); cursor: pointer; }
+        .sidebar { position: fixed; top: 0; right: -310px; width: 300px; height: 100%; background: #fff; box-shadow: -5px 0 25px rgba(6, 78, 59, 0.15); transition: .4s cubic-bezier(0.4, 0, 0.2, 1); z-index: 999; display: flex; flex-direction: column; }
+        .sidebar.active { right: 0; }
+        .sidebar-header { background: var(--primary); color: white; padding: 25px 20px; display: flex; align-items: center; justify-content: space-between; }
+        .sidebar-brand h2 { font-size: 24px; font-weight: bold; margin: 0; }
+        .sidebar-content { flex: 1; overflow-y: auto; padding: 15px 0; }
+        .sidebar-category { font-size: 14px; color: #9CA3AF; padding: 15px 25px 5px; text-align: right; font-weight: 600; }
+        .sidebar a { display: flex; align-items: center; justify-content: space-between; padding: 14px 25px; text-decoration: none; color: #4B5563; font-size: 16px; transition: .2s; }
+        .sidebar a i { font-size: 18px; color: #4B5563; width: 25px; text-align: left; }
+        .sidebar a:hover { background: #ECFDF5; color: var(--primary); }
+        .sidebar a.current { background: #D1FAE5; color: var(--primary); font-weight: bold; }
+        .sidebar a.current i { color: var(--primary); }
+        .sidebar-footer { border-top: 1px solid #E5E7EB; padding: 10px 0; background: #FFF; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(6, 78, 59, 0.25); display: none; z-index: 998; }
+        .overlay.active { display: block; }
+        
+        /* Main Layout */
+        .container { width: 95%; max-width: 600px; margin: 20px auto; padding-bottom: 30px; }
+        .page-title { font-size: 22px; font-weight: bold; color: var(--primary); margin-bottom: 20px; }
+        
+        .card { background: var(--white); border-radius: 20px; padding: 22px; box-shadow: 0 4px 15px rgba(6, 78, 59, 0.04); border: 1px solid #E5E7EB; margin-bottom: 25px; }
+        .rating-summary-card { text-align: center; }
+        .big-rating { font-size: 48px; font-weight: bold; color: var(--primary); font-family: sans-serif; line-height: 1; margin-bottom: 8px; }
+        .stars-row { color: var(--stars-color); font-size: 22px; margin-bottom: 8px; }
+        .total-count { color: var(--gray); font-size: 14px; font-weight: 600; }
+
+        .section-subtitle { font-size: 16px; font-weight: bold; color: var(--primary); margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #F3F4F6; }
+        .review-item { padding: 15px 0; border-bottom: 1px solid #F3F4F6; }
+        .review-item:last-child { border-bottom: 0; padding-bottom: 5px; }
+        .review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .passenger-name { font-weight: 700; color: var(--dark); font-size: 15px; }
+        .item-stars { color: var(--stars-color); font-size: 13px; }
+        .review-text { color: #4B5563; font-size: 14px; line-height: 1.6; }
+        .review-time { font-size: 12px; color: #9CA3AF; margin-top: 6px; display: block; }
+        
+        .empty-state { text-align: center; color: var(--gray); padding: 20px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo"><h2>لوحة التحكم - يلا معنا</h2></div>
+        <div class="menu" onclick="toggleSidebar()"><i class="fas fa-bars"></i></div>
+    </header>
+
+    <div id="overlay" class="overlay" onclick="toggleSidebar()"></div>
+    <div id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="close-btn" onclick="toggleSidebar()"><i class="fas fa-times"></i></div>
+            <div class="sidebar-brand"><h2>أهل الهية</h2><p>لوحة التحكم</p></div>
+        </div>
+        <div class="sidebar-content">
+            <a href="@Url.Action("Index", "Dashboard")"><span>الرئيسية</span><i class="fas fa-house"></i></a>
+            <div class="sidebar-category">الخدمات</div>
+            <a href="@Url.Action("Services", "Passenger")"><span>خدمات الركاب</span><i class="fas fa-car"></i></a>
+            <a href="@Url.Action("CreateShipment", "Passenger")"><span>إرسال طلب شحن</span><i class="fas fa-box"></i></a>
+            
+            <div class="sidebar-category">الملف الشخصي</div>
+            <a href="@Url.Action("Index", "Profile")"><span>المعلومات الشخصية</span><i class="fas fa-user"></i></a>
+            <a href="@Url.Action("Security", "Profile")"><span>الأمان وكلمة المرور</span><i class="fas fa-lock"></i></a>
+            <a href="@Url.Action("Index", "Vehicle")"><span>السيارات</span><i class="fas fa-car"></i></a>
+            <a href="@Url.Action("Files", "Profile")"><span>الملفات والصور</span><i class="fa-regular fa-file"></i></a>
+            
+            <div class="sidebar-category">المالية والتقييمات</div>
+            <a href="@Url.Action("Index", "Balance")"><span>الرصيد والمعاملات</span><i class="fas fa-dollar-sign"></i></a>
+            <a href="@Url.Action("Index", "Fine")"><span>الغرامات</span><i class="fas fa-exclamation-triangle"></i></a>
+            <a href="@Url.Action("Index", "Notification")"><span>إشعاراتي</span><i class="fa-regular fa-bell"></i></a>
+            <a href="@Url.Action("Index", "Rating")" class="current"><span>تقييماتي الواردة</span><i class="fa-regular fa-star"></i></a>
+            <a href="@Url.Action("RatePassenger", "Rating")"><span>تقييم الركاب</span><i class="fas fa-user-check"></i></a>
+        </div>
+        <div class="sidebar-footer">
+            <form asp-action="Logout" asp-controller="Auth" method="post" id="logoutForm" style="display:none;">
+                @Html.AntiForgeryToken()
+            </form>
+            <a href="javascript:void(0);" onclick="document.getElementById('logoutForm').submit();" style="color:#DC2626;"><span>تسجيل الخروج</span><i class="fas fa-right-from-bracket" style="color:#DC2626;"></i></a>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1 class="page-title">تقييماتي (ماذا يقول الركاب عني)</h1>
+
+        <div class="card rating-summary-card">
+            <div class="big-rating">@Model.AverageRating.ToString("0.0")</div>
+            <div class="stars-row">
+                @for(int i=1; i<=5; i++)
+                {
+                    if (i <= Math.Floor(Model.AverageRating))
+                    {
+                        <i class="fas fa-star"></i>
+                    }
+                    else if (i == Math.Ceiling(Model.AverageRating) && Model.AverageRating % 1 != 0)
+                    {
+                        <i class="fas fa-star-half-alt"></i>
+                    }
+                    else
+                    {
+                        <i class="far fa-star"></i>
+                    }
+                }
+            </div>
+            <div class="total-count">بناءً على @Model.TotalRatings تقييم من الركاب</div>
+        </div>
+
+        <div class="card">
+            <div class="section-subtitle">💬 تعليقات الركاب الأخيرة</div>
+            
+            @if(Model.Reviews.Count == 0)
+            {
+                <div class="empty-state">لا يوجد تقييمات حتى الآن.</div>
+            }
+            else
+            {
+                @foreach (var review in Model.Reviews)
+                {
+                    <div class="review-item">
+                        <div class="review-header">
+                            <span class="passenger-name">@review.PassengerName</span>
+                            <div class="item-stars">
+                                @for (int i=0; i<review.Stars; i++)
+                                {
+                                    <i class="fas fa-star"></i>
+                                }
+                                @for (int i=review.Stars; i<5; i++)
+                                {
+                                    <i class="far fa-star"></i>
+                                }
+                            </div>
+                        </div>
+                        <p class="review-text">@review.Comment</p>
+                        <span class="review-time">@review.TimeAgo</span>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("active");
+            document.getElementById("overlay").classList.toggle("active");
+        }
+    </script>
+</body>
+</html>

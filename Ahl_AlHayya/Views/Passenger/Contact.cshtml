@@ -1,0 +1,75 @@
+@model Ahl_AlHayya.Models.ContactViewModel
+@{
+    ViewData["Title"] = "تواصل معنا - أهل الهية";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تواصل معنا - أهل الهية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnSA4kQA3DFUSiSrVFNQH1MvsUVB8rCTHKwXBr7PPxgA&s=10">
+    <style>
+        :root { --primary: #064E3B; --secondary: #10B981; --background: #F0FDF4; --white: #ffffff; --dark: #1F2937; --gray: #6B7280; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background: var(--background); color: var(--dark); padding: 30px 0; }
+        .container { width: 95%; max-width: 600px; margin: auto; }
+        .back-link { display: inline-flex; align-items: center; gap: 8px; color: var(--primary); text-decoration: none; font-weight: bold; margin-bottom: 20px; cursor: pointer; }
+        .section-card { background: white; border-radius: 20px; padding: 30px; box-shadow: 0 4px 12px rgba(6, 78, 59, .08); }
+        .title { font-size: 22px; font-weight: bold; color: var(--primary); margin-bottom: 20px; border-bottom: 2px solid #E5E7EB; padding-bottom: 10px; }
+        label { display: block; font-size: 15px; font-weight: 600; margin: 15px 0 8px; }
+        input, textarea, select { width: 100%; padding: 14px; border: 1.5px solid #D1D5DB; border-radius: 12px; font-size: 16px; outline: none; }
+        textarea { height: 120px; resize: vertical; }
+        .btn-submit { background: var(--primary); color: white; border: none; padding: 14px; font-size: 16px; font-weight: bold; border-radius: 12px; cursor: pointer; width: 100%; margin-top: 25px; transition: .3s; }
+        .btn-submit:hover { background: #043e2f; }
+        .contact-info { display: flex; justify-content: space-around; margin-top: 20px; text-align: center; background: #ECFDF5; padding: 15px; border-radius: 12px; }
+        .info-item i { color: var(--secondary); font-size: 20px; margin-bottom: 5px; }
+        .alert-success { background: #D1FAE5; color: #065F46; padding: 12px 20px; border-radius: 10px; margin-bottom: 20px; font-weight: 600; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a class="back-link" onclick="window.history.back();"><i class="fas fa-arrow-right"></i> العودة</a>
+        <div class="section-card">
+            <div class="title"><i class="fa-regular fa-envelope"></i> تواصل معنا</div>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert-success">@TempData["SuccessMessage"]</div>
+            }
+
+            <form asp-action="Contact" asp-controller="Passenger" method="post">
+                @Html.AntiForgeryToken()
+
+                <label asp-for="FullName">الاسم الكامل *</label>
+                <input asp-for="FullName" placeholder="أدخل اسمك" required />
+
+                <label asp-for="Phone">رقم الهاتف *</label>
+                <input asp-for="Phone" type="tel" placeholder="07XXXXXXXX" required />
+
+                <label asp-for="InquiryType">نوع الاستفسار</label>
+                <select asp-for="InquiryType">
+                    <option value="استفسار عام">استفسار عام</option>
+                    <option value="شكوى / اقتراح">شكوى / اقتراح</option>
+                    <option value="دعم فني وتطبيق">دعم فني وتطبيق</option>
+                </select>
+
+                <label asp-for="Message">نص الرسالة *</label>
+                <textarea asp-for="Message" placeholder="اكتب رسالتك هنا..." required></textarea>
+
+                <button type="submit" class="btn-submit">إرسال الرسالة</button>
+            </form>
+
+            <div class="contact-info">
+                <div class="info-item"><i class="fas fa-phone"></i><p>0782866124</p></div>
+                <div class="info-item"><i class="fas fa-location-dot"></i><p>عمان، الأردن</p></div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -8,5 +8,8 @@ namespace Ahl_AlHayya.Repositories.Interfaces
         Task<bool> UpdateUserAsync(User user);
         Task<bool> EmailExistsAsync(string email, int excludeUserId);
         Task<bool> PhoneExistsAsync(string phone, int excludeUserId);
+        Task<bool> ChangePasswordAsync(int userId, string newPasswordHash);
+        Task<Driver?> GetDriverByUserIdAsync(int userId);
+        Task<bool> UpdateDriverAsync(Driver driver);
     }
 }

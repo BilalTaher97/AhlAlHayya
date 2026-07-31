@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Ahl_AlHayya.Data;
@@ -10,6 +10,10 @@ public partial class Driver
     public int UserId { get; set; }
 
     public string? LicenseNumber { get; set; }
+
+    public string? IdCardImage { get; set; }
+
+    public string? DriverLicenseImage { get; set; }
 
     public bool IsAvailable { get; set; }
 

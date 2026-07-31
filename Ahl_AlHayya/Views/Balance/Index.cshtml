@@ -1,165 +1,168 @@
-@model Ahl_AlHayya.Models.BalanceViewModel
-
-@{
-    ViewData["Title"] = "أهل الهية - الرصيد والمعاملات";
-    Layout = null; // standalone view
-}
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>أهل الهية - الرصيد والمعاملات</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="icon" type="image/x-icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnSA4kQA3DFUSiSrVFNQH1MvsUVB8rCTHKwXBr7PPxgA&s=10">
-    <style>
-        :root { 
-            --primary: #064E3B; 
-            --primary-light: #0d6efd00;
-            --secondary: #10B981; 
-            --background: #F0FDF4;
-            --white: #ffffff; 
-            --gray: #6B7280; 
-            --dark: #1F2937; 
-            --card-green-1: linear-gradient(135deg, #10B981 0%, #059669 100%);
-            --card-green-2: linear-gradient(135deg, #059669 0%, #047857 100%);
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
-        body { background: var(--background); color: var(--dark); }
-        
-        /* Header */
-        header { background: var(--white); height: 70px; display: flex; justify-content: space-between; align-items: center; padding: 0 25px; box-shadow: 0 3px 10px rgba(0,0,0,.04); position: sticky; top: 0; z-index: 100; }
-        .logo h2 { font-size: 24px; color: var(--primary); font-weight: bold; }
-        .menu { font-size: 26px; color: var(--primary); cursor: pointer; }
-        
-        /* Sidebar */
-        .sidebar { position: fixed; top: 0; right: -310px; width: 300px; height: 100%; background: #fff; box-shadow: -5px 0 25px rgba(6, 78, 59, 0.15); transition: .4s cubic-bezier(0.4, 0, 0.2, 1); z-index: 999; display: flex; flex-direction: column; }
-        .sidebar.active { right: 0; }
-        .sidebar-header { background: var(--primary); color: white; padding: 25px 20px; display: flex; align-items: center; justify-content: space-between; }
-        .sidebar-brand h2 { font-size: 24px; font-weight: bold; margin: 0; }
-        .sidebar-content { flex: 1; overflow-y: auto; padding: 15px 0; }
-        .sidebar-category { font-size: 14px; color: #9CA3AF; padding: 15px 25px 5px; text-align: right; font-weight: 600; }
-        .sidebar a { display: flex; align-items: center; justify-content: space-between; padding: 14px 25px; text-decoration: none; color: #4B5563; font-size: 16px; transition: .2s; }
-        .sidebar a i { font-size: 18px; color: #4B5563; width: 25px; text-align: left; }
-        .sidebar a:hover { background: #ECFDF5; color: var(--primary); }
-        .sidebar a.current { background: #D1FAE5; color: var(--primary); font-weight: bold; }
-        .sidebar a.current i { color: var(--primary); }
-        .sidebar-footer { border-top: 1px solid #E5E7EB; padding: 10px 0; background: #FFF; }
-        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(6, 78, 59, 0.25); display: none; z-index: 998; }
-        .overlay.active { display: block; }
-        
-        /* Main Layout Elements */
-        .container { width: 95%; max-width: 600px; margin: 20px auto; padding-bottom: 30px; }
-        
-        /* Section Title Header */
-        .financial-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .financial-header h1 { font-size: 22px; font-weight: bold; color: var(--primary); }
-        .btn-settings { background: var(--primary); color: white; border: 0; padding: 10px 16px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
-        .btn-settings:hover { background: #04392B; }
-
-        /* Tabs Navigation Grid */
-        .tabs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 25px; }
-        .tabs-grid .full-width { grid-column: span 2; }
-        .tab-btn { background: #E2E8F0; color: #475569; text-align: center; padding: 14px; border-radius: 12px; font-weight: 600; font-size: 15px; cursor: pointer; border: 0; transition: 0.2s; }
-        .tab-btn.active { background: var(--secondary); color: white; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2); }
-        .tab-btn:hover:not(.active) { background: #CBD5E1; }
-
-        /* Balance Visual Cards */
-        .balance-card { background: var(--card-green-1); color: white; border-radius: 20px; padding: 25px; margin-bottom: 20px; position: relative; box-shadow: 0 10px 20px rgba(16, 185, 129, 0.12); overflow: hidden; }
-        .card-icon { position: absolute; left: 25px; top: 25px; font-size: 35px; opacity: 0.6; }
-        .card-label { font-size: 16px; font-weight: 600; opacity: 0.9; margin-bottom: 5px; }
-        .card-amount { font-size: 38px; font-weight: bold; margin-bottom: 12px; font-family: sans-serif; letter-spacing: 0.5px; }
-        .card-desc { font-size: 13px; opacity: 0.85; line-height: 1.6; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 10px; }
-
-        @@media(max-width: 768px) { .sidebar { width: 280px; } }
-    </style>
-</head>
-<body>
-
-    <!-- Header -->
-    <header>
-        <div class="logo"><h2>اهل الهيه - يلا معنا </h2></div>
-        <div class="menu" onclick="toggleSidebar()"><i class="fas fa-bars"></i></div>
-    </header>
-
-    <!-- Overlay & Sidebar -->
-    <div id="overlay" class="overlay" onclick="toggleSidebar()"></div>
-    <div id="sidebar" class="sidebar">
-        <div class="sidebar-header">
-            <div class="close-btn" onclick="toggleSidebar()"><i class="fas fa-times"></i></div>
-            <div class="sidebar-brand"><h2>أهل الهية</h2><p>لوحة التحكم</p></div>
-        </div>
-        <div class="sidebar-content">
-            <a href="@Url.Action("Index", "Dashboard")"><span>الرئيسية</span><i class="fas fa-house"></i></a>
-            <div class="sidebar-category">الملف الشخصي</div>
-            <a href="@Url.Action("Index", "Profile")"><span>المعلومات الشخصية</span><i class="fas fa-user"></i></a>
-            <a href="#"><span>الأمان وكلمة المرور</span><i class="fas fa-lock"></i></a>
-            <a href="#"><span>السيارات</span><i class="fas fa-exchange-alt"></i></a>
-            <a href="#"><span>الملفات والصور</span><i class="fa-regular fa-file"></i></a>
-            <div class="sidebar-category">المالية</div>
-            <a href="@Url.Action("Index", "Balance")" class="current"><span>الرصيد والمعاملات</span><i class="fas fa-dollar-sign"></i></a>
-            <a href="#"><span>الغرامات</span><i class="fas fa-exclamation-triangle"></i></a>
-            <a href="#"><span>إشعاراتي</span><i class="fa-regular fa-bell"></i></a>
-            <a href="#"><span>تقييماتي</span><i class="fa-regular fa-star"></i></a>
-            <a href="#"><span>تقييم الركاب</span><i class="fa-regular fa-star"></i></a>
-        </div>
-        <div class="sidebar-footer">
-            <form asp-action="Logout" asp-controller="Auth" method="post" id="logoutForm" style="display:none;">
-                @Html.AntiForgeryToken()
-            </form>
-            <a href="javascript:void(0);" onclick="document.getElementById('logoutForm').submit();" style="color: #DC2626;"><span>تسجيل الخروج</span><i class="fas fa-right-from-bracket" style="color: #DC2626;"></i></a>
-        </div>
-    </div>
-
-    <!-- المحتوى الرئيسي للمحفظة المالية -->
-    <div class="container">
-        
-        <!-- ترويسة القسم -->
-        <div class="financial-header">
-            <h1>المالية</h1>
-            <button class="btn-settings" onclick="alert('فتح إعدادات الحساب المالي');">
-                <i class="fas fa-cog"></i> إعدادات الحساب المالي
-            </button>
-        </div>
-
-        <!-- أزرار التبويبات العلوية -->
-        <div class="tabs-grid">
-            <button class="tab-btn active" onclick="window.location.href='@Url.Action("Index", "Balance")';">نظرة عامة</button>
-            <button class="tab-btn" onclick="alert('قسم المعاملات');">المعاملات</button>
-            <button class="tab-btn" onclick="alert('قسم طلبات السحب');">طلبات السحب</button>
-            <button class="tab-btn" onclick="alert('قسم الفواتير');">الفواتير</button>
-            <button class="tab-btn full-width" onclick="alert('قسم شحن الرصيد');">شحن الرصيد</button>
-        </div>
-
-        <!-- بطاقة رصيدك الإجمالي -->
-        <div class="balance-card">
-            <div class="card-icon"><i class="fas fa-dollar-sign"></i></div>
-            <div class="card-label">رصيدك الإجمالي</div>
-            <div class="card-amount">JOD @Model.TotalBalance.ToString("0.00")</div>
-            <div class="card-desc">
-                مجموع كل معاملاتك (مفوترة وغير مفوترة)<br>
-                مجموع كل معاملاتك منذ البداية — ينخفض عند السحب لأن السحب معاملة سالبة حقيقية.
-            </div>
-        </div>
-
-        <!-- بطاقة الرصيد القابل للسحب -->
-        <div class="balance-card" style="background: var(--card-green-2);">
-            <div class="card-icon"><i class="fa-regular fa-file-lines"></i></div>
-            <div class="card-label">الرصيد القابل للسحب</div>
-            <div class="card-amount">JOD @Model.WithdrawableBalance.ToString("0.00")</div>
-            <div class="card-desc">المبلغ الفعلي الذي يمكنك سحبه الآن.</div>
-        </div>
-
-    </div>
-
-    <script>
-        function toggleSidebar() {
-            document.getElementById("sidebar").classList.toggle("active");
-            document.getElementById("overlay").classList.toggle("active");
-        }
-    </script>
-</body>
-</html>
+@model Ahl_AlHayya.Models.BalanceViewModel
+
+@{
+    ViewData["Title"] = "أهل الهية - الرصيد والمعاملات";
+    Layout = null; // standalone view
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أهل الهية - الرصيد والمعاملات</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnSA4kQA3DFUSiSrVFNQH1MvsUVB8rCTHKwXBr7PPxgA&s=10">
+    <style>
+        :root { 
+            --primary: #064E3B; 
+            --primary-light: #0d6efd00;
+            --secondary: #10B981; 
+            --background: #F0FDF4;
+            --white: #ffffff; 
+            --gray: #6B7280; 
+            --dark: #1F2937; 
+            --card-green-1: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            --card-green-2: linear-gradient(135deg, #059669 0%, #047857 100%);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background: var(--background); color: var(--dark); }
+        
+        /* Header */
+        header { background: var(--white); height: 70px; display: flex; justify-content: space-between; align-items: center; padding: 0 25px; box-shadow: 0 3px 10px rgba(0,0,0,.04); position: sticky; top: 0; z-index: 100; }
+        .logo h2 { font-size: 24px; color: var(--primary); font-weight: bold; }
+        .menu { font-size: 26px; color: var(--primary); cursor: pointer; }
+        
+        /* Sidebar */
+        .sidebar { position: fixed; top: 0; right: -310px; width: 300px; height: 100%; background: #fff; box-shadow: -5px 0 25px rgba(6, 78, 59, 0.15); transition: .4s cubic-bezier(0.4, 0, 0.2, 1); z-index: 999; display: flex; flex-direction: column; }
+        .sidebar.active { right: 0; }
+        .sidebar-header { background: var(--primary); color: white; padding: 25px 20px; display: flex; align-items: center; justify-content: space-between; }
+        .sidebar-brand h2 { font-size: 24px; font-weight: bold; margin: 0; }
+        .sidebar-content { flex: 1; overflow-y: auto; padding: 15px 0; }
+        .sidebar-category { font-size: 14px; color: #9CA3AF; padding: 15px 25px 5px; text-align: right; font-weight: 600; }
+        .sidebar a { display: flex; align-items: center; justify-content: space-between; padding: 14px 25px; text-decoration: none; color: #4B5563; font-size: 16px; transition: .2s; }
+        .sidebar a i { font-size: 18px; color: #4B5563; width: 25px; text-align: left; }
+        .sidebar a:hover { background: #ECFDF5; color: var(--primary); }
+        .sidebar a.current { background: #D1FAE5; color: var(--primary); font-weight: bold; }
+        .sidebar a.current i { color: var(--primary); }
+        .sidebar-footer { border-top: 1px solid #E5E7EB; padding: 10px 0; background: #FFF; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(6, 78, 59, 0.25); display: none; z-index: 998; }
+        .overlay.active { display: block; }
+        
+        /* Main Layout Elements */
+        .container { width: 95%; max-width: 600px; margin: 20px auto; padding-bottom: 30px; }
+        
+        /* Section Title Header */
+        .financial-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .financial-header h1 { font-size: 22px; font-weight: bold; color: var(--primary); }
+        .btn-settings { background: var(--primary); color: white; border: 0; padding: 10px 16px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .btn-settings:hover { background: #04392B; }
+
+        /* Tabs Navigation Grid */
+        .tabs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 25px; }
+        .tabs-grid .full-width { grid-column: span 2; }
+        .tab-btn { background: #E2E8F0; color: #475569; text-align: center; padding: 14px; border-radius: 12px; font-weight: 600; font-size: 15px; cursor: pointer; border: 0; transition: 0.2s; }
+        .tab-btn.active { background: var(--secondary); color: white; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2); }
+        .tab-btn:hover:not(.active) { background: #CBD5E1; }
+
+        /* Balance Visual Cards */
+        .balance-card { background: var(--card-green-1); color: white; border-radius: 20px; padding: 25px; margin-bottom: 20px; position: relative; box-shadow: 0 10px 20px rgba(16, 185, 129, 0.12); overflow: hidden; }
+        .card-icon { position: absolute; left: 25px; top: 25px; font-size: 35px; opacity: 0.6; }
+        .card-label { font-size: 16px; font-weight: 600; opacity: 0.9; margin-bottom: 5px; }
+        .card-amount { font-size: 38px; font-weight: bold; margin-bottom: 12px; font-family: sans-serif; letter-spacing: 0.5px; }
+        .card-desc { font-size: 13px; opacity: 0.85; line-height: 1.6; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 10px; }
+
+        @@media(max-width: 768px) { .sidebar { width: 280px; } }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo"><h2>اهل الهيه - يلا معنا </h2></div>
+        <div class="menu" onclick="toggleSidebar()"><i class="fas fa-bars"></i></div>
+    </header>
+
+    <!-- Overlay & Sidebar -->
+    <div id="overlay" class="overlay" onclick="toggleSidebar()"></div>
+    <div id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="close-btn" onclick="toggleSidebar()"><i class="fas fa-times"></i></div>
+            <div class="sidebar-brand"><h2>أهل الهية</h2><p>لوحة التحكم</p></div>
+        </div>
+        <div class="sidebar-content">
+            <a href="@Url.Action("Index", "Dashboard")"><span>الرئيسية</span><i class="fas fa-house"></i></a>
+            <div class="sidebar-category">الخدمات</div>
+            <a href="@Url.Action("Services", "Passenger")"><span>خدمات الركاب</span><i class="fas fa-car"></i></a>
+            <a href="@Url.Action("CreateShipment", "Passenger")"><span>إرسال طلب شحن</span><i class="fas fa-box"></i></a>
+            <div class="sidebar-category">الملف الشخصي</div>
+            <a href="@Url.Action("Index", "Profile")"><span>المعلومات الشخصية</span><i class="fas fa-user"></i></a>
+            <a href="@Url.Action("Security", "Profile")"><span>الأمان وكلمة المرور</span><i class="fas fa-lock"></i></a>
+            <a href="@Url.Action("Index", "Vehicle")"><span>السيارات</span><i class="fas fa-car"></i></a>
+            <a href="@Url.Action("Files", "Profile")"><span>الملفات والصور</span><i class="fa-regular fa-file"></i></a>
+            <div class="sidebar-category">المالية</div>
+            <a href="@Url.Action("Index", "Balance")" class="current"><span>الرصيد والمعاملات</span><i class="fas fa-dollar-sign"></i></a>
+            <a href="@Url.Action("Index", "Fine")"><span>الغرامات</span><i class="fas fa-exclamation-triangle"></i></a>
+            <a href="@Url.Action("Index", "Notification")"><span>إشعاراتي</span><i class="fa-regular fa-bell"></i></a>
+            <a href="@Url.Action("Index", "Rating")"><span>تقييماتي الواردة</span><i class="fa-regular fa-star"></i></a>
+            <a href="@Url.Action("RatePassenger", "Rating")"><span>تقييم الركاب</span><i class="fas fa-user-check"></i></a>
+        </div>
+        <div class="sidebar-footer">
+            <form asp-action="Logout" asp-controller="Auth" method="post" id="logoutForm" style="display:none;">
+                @Html.AntiForgeryToken()
+            </form>
+            <a href="javascript:void(0);" onclick="document.getElementById('logoutForm').submit();" style="color: #DC2626;"><span>تسجيل الخروج</span><i class="fas fa-right-from-bracket" style="color: #DC2626;"></i></a>
+        </div>
+    </div>
+
+    <!-- المحتوى الرئيسي للمحفظة المالية -->
+    <div class="container">
+        
+        <!-- ترويسة القسم -->
+        <div class="financial-header">
+            <h1>المالية</h1>
+            <button class="btn-settings" onclick="alert('فتح إعدادات الحساب المالي');">
+                <i class="fas fa-cog"></i> إعدادات الحساب المالي
+            </button>
+        </div>
+
+        <!-- أزرار التبويبات العلوية -->
+        <div class="tabs-grid">
+            <button class="tab-btn active" onclick="window.location.href='@Url.Action("Index", "Balance")';">نظرة عامة</button>
+            <button class="tab-btn" onclick="window.location.href='@Url.Action("Transactions", "Balance")';">المعاملات</button>
+            <button class="tab-btn" onclick="window.location.href='@Url.Action("Withdraw", "Balance")';">طلبات السحب</button>
+            <button class="tab-btn" onclick="alert('قسم الفواتير');">الفواتير</button>
+            <button class="tab-btn full-width" onclick="window.location.href='@Url.Action("DepositCliq", "Balance")';">شحن الرصيد</button>
+        </div>
+
+        <!-- بطاقة رصيدك الإجمالي -->
+        <div class="balance-card">
+            <div class="card-icon"><i class="fas fa-dollar-sign"></i></div>
+            <div class="card-label">رصيدك الإجمالي</div>
+            <div class="card-amount">JOD @Model.TotalBalance.ToString("0.00")</div>
+            <div class="card-desc">
+                مجموع كل معاملاتك (مفوترة وغير مفوترة)<br>
+                مجموع كل معاملاتك منذ البداية — ينخفض عند السحب لأن السحب معاملة سالبة حقيقية.
+            </div>
+        </div>
+
+        <!-- بطاقة الرصيد القابل للسحب -->
+        <div class="balance-card" style="background: var(--card-green-2);">
+            <div class="card-icon"><i class="fa-regular fa-file-lines"></i></div>
+            <div class="card-label">الرصيد القابل للسحب</div>
+            <div class="card-amount">JOD @Model.WithdrawableBalance.ToString("0.00")</div>
+            <div class="card-desc">المبلغ الفعلي الذي يمكنك سحبه الآن.</div>
+        </div>
+
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("active");
+            document.getElementById("overlay").classList.toggle("active");
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,293 @@
+@model Ahl_AlHayya.Models.CarsViewModel
+
+@{
+    ViewData["Title"] = "أهل الهية - سياراتي";
+    Layout = null;
+    bool showModal = TempData["ShowModal"] != null;
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أهل الهية - سياراتي</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnSA4kQA3DFUSiSrVFNQH1MvsUVB8rCTHKwXBr7PPxgA&s=10">
+    <style>
+        :root { --primary: #064E3B; --secondary: #10B981; --background: #F0FDF4; --white: #ffffff; --gray: #6B7280; --dark: #1F2937; --danger: #DC2626; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background: var(--background); color: var(--dark); }
+        header { background: var(--white); height: 70px; display: flex; justify-content: space-between; align-items: center; padding: 0 25px; box-shadow: 0 3px 10px rgba(0,0,0,.08); position: sticky; top: 0; z-index: 100; }
+        .logo h2 { font-size: 24px; color: var(--primary); font-weight: bold; }
+        .menu { font-size: 26px; color: var(--primary); cursor: pointer; }
+
+        /* Sidebar */
+        .sidebar { position: fixed; top: 0; right: -310px; width: 300px; height: 100%; background: #fff; box-shadow: -5px 0 25px rgba(6, 78, 59, 0.15); transition: .4s cubic-bezier(0.4, 0, 0.2, 1); z-index: 999; display: flex; flex-direction: column; }
+        .sidebar.active { right: 0; }
+        .sidebar-header { background: var(--primary); color: white; padding: 25px 20px; display: flex; align-items: center; justify-content: space-between; }
+        .sidebar-brand h2 { font-size: 24px; font-weight: bold; margin: 0; }
+        .sidebar-brand p { font-size: 14px; opacity: 0.85; margin-top: 2px; }
+        .close-btn { font-size: 22px; cursor: pointer; padding: 5px; }
+        .sidebar-content { flex: 1; overflow-y: auto; padding: 15px 0; }
+        .sidebar-category { font-size: 14px; color: #9CA3AF; padding: 15px 25px 5px; text-align: right; font-weight: 600; }
+        .sidebar a { display: flex; align-items: center; justify-content: space-between; padding: 14px 25px; text-decoration: none; color: #4B5563; font-size: 16px; transition: .2s; }
+        .sidebar a i { font-size: 18px; color: #4B5563; width: 25px; text-align: left; }
+        .sidebar a:hover { background: #ECFDF5; color: var(--primary); }
+        .sidebar a.current { background: #D1FAE5; color: var(--primary); font-weight: bold; }
+        .sidebar a.current i { color: var(--primary); }
+        .sidebar-footer { border-top: 1px solid #E5E7EB; padding: 10px 0; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(6, 78, 59, 0.25); display: none; z-index: 998; }
+        .overlay.active { display: block; }
+
+        /* Layout */
+        .container { width: 95%; max-width: 900px; margin: 30px auto; padding-bottom: 40px; }
+        .section-card { background: white; border-radius: 20px; padding: 30px; margin-bottom: 25px; box-shadow: 0 4px 12px rgba(6, 78, 59, .08); }
+        .title-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #E5E7EB; padding-bottom: 15px; margin-bottom: 25px; }
+        .title { font-size: 24px; font-weight: bold; color: var(--primary); }
+
+        /* Alerts */
+        .alert-success { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; border-radius: 12px; padding: 14px; margin-bottom: 20px; }
+        .alert-danger  { background: #fdecea; color: #c0392b; border: 1px solid #f5c6cb; border-radius: 12px; padding: 14px; margin-bottom: 20px; }
+
+        /* Add button */
+        .btn-add { background: var(--secondary); color: white; border: 0; padding: 11px 22px; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: .2s; }
+        .btn-add:hover { background: #059669; }
+
+        /* Empty state */
+        .no-data { text-align: center; padding: 45px 20px; color: var(--gray); }
+        .no-data i { font-size: 52px; margin-bottom: 15px; color: #CBD5E1; display: block; }
+        .no-data p { font-size: 17px; margin-bottom: 25px; }
+
+        /* Car Cards Grid */
+        .cars-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+        .car-card { background: #F8FAFC; border: 1.5px solid #E5E7EB; border-radius: 16px; padding: 20px; position: relative; transition: box-shadow 0.2s; }
+        .car-card:hover { box-shadow: 0 6px 20px rgba(6, 78, 59, 0.10); }
+        .car-icon-wrap { width: 55px; height: 55px; border-radius: 14px; background: #D1FAE5; display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--primary); margin-bottom: 14px; }
+        .car-type-badge { position: absolute; top: 16px; left: 16px; background: var(--primary); color: white; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 20px; }
+        .car-brand { font-size: 18px; font-weight: 700; color: var(--dark); }
+        .car-model { font-size: 14px; color: var(--gray); margin-top: 2px; }
+        .car-details { margin-top: 14px; display: flex; flex-direction: column; gap: 7px; }
+        .car-detail { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #374151; }
+        .car-detail i { width: 16px; color: var(--secondary); }
+        .btn-delete-form { margin-top: 16px; }
+        .btn-delete { width: 100%; padding: 9px; border: 1.5px solid #FCA5A5; border-radius: 10px; background: white; color: var(--danger); font-size: 14px; font-weight: bold; cursor: pointer; transition: .2s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .btn-delete:hover { background: #FEE2E2; }
+
+        /* Modal */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: none; align-items: center; justify-content: center; }
+        .modal-overlay.open { display: flex; }
+        .modal { background: white; border-radius: 20px; padding: 30px; width: 95%; max-width: 500px; box-shadow: 0 10px 40px rgba(0,0,0,.2); position: relative; max-height: 90vh; overflow-y: auto; }
+        .modal-title { font-size: 20px; font-weight: bold; color: var(--primary); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .modal-close { position: absolute; top: 20px; left: 20px; font-size: 22px; color: var(--gray); cursor: pointer; background: none; border: none; line-height: 1; }
+        .modal-close:hover { color: var(--danger); }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 14px; font-weight: 600; color: var(--dark); margin-bottom: 7px; }
+        .form-group input, .form-group select { width: 100%; padding: 12px 14px; border: 1.5px solid #D1D5DB; border-radius: 10px; font-size: 15px; outline: none; font-family: 'Cairo', sans-serif; }
+        .form-group input:focus, .form-group select:focus { border-color: var(--secondary); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .field-error { color: #EF4444; font-size: 12px; margin-top: 4px; display: block; }
+        .btn-submit { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; transition: .2s; margin-top: 5px; }
+        .btn-submit:hover { background: #043e2f; }
+        .form-error-box { background: #fdecea; color: #c0392b; border: 1px solid #f5c6cb; border-radius: 10px; padding: 12px; margin-bottom: 15px; font-size: 14px; }
+
+        @@media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } .sidebar { width: 280px; } }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo"><h2>لوحة التحكم - يلا معنا</h2></div>
+        <div class="menu" onclick="toggleSidebar()"><i class="fas fa-bars"></i></div>
+    </header>
+
+    <!-- Overlay & Sidebar -->
+    <div id="overlay" class="overlay" onclick="toggleSidebar()"></div>
+    <div id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="close-btn" onclick="toggleSidebar()"><i class="fas fa-times"></i></div>
+            <div class="sidebar-brand"><h2>أهل الهية</h2><p>لوحة التحكم</p></div>
+        </div>
+        <div class="sidebar-content">
+            <a href="@Url.Action("Index", "Dashboard")"><span>الرئيسية</span><i class="fas fa-house"></i></a>
+            <div class="sidebar-category">الخدمات</div>
+            <a href="@Url.Action("Services", "Passenger")"><span>خدمات الركاب</span><i class="fas fa-car"></i></a>
+            <a href="@Url.Action("CreateShipment", "Passenger")"><span>إرسال طلب شحن</span><i class="fas fa-box"></i></a>
+            <div class="sidebar-category">الملف الشخصي</div>
+            <a href="@Url.Action("Index", "Profile")"><span>المعلومات الشخصية</span><i class="fas fa-user"></i></a>
+            <a href="@Url.Action("Security", "Profile")"><span>الأمان وكلمة المرور</span><i class="fas fa-lock"></i></a>
+            <a href="@Url.Action("Index", "Vehicle")" class="current"><span>السيارات</span><i class="fas fa-car"></i></a>
+            <a href="@Url.Action("Files", "Profile")"><span>الملفات والصور</span><i class="fa-regular fa-file"></i></a>
+            <div class="sidebar-category">المالية</div>
+            <a href="@Url.Action("Index", "Balance")"><span>الرصيد والمعاملات</span><i class="fas fa-dollar-sign"></i></a>
+            <a href="@Url.Action("Index", "Fine")"><span>الغرامات</span><i class="fas fa-exclamation-triangle"></i></a>
+            <a href="@Url.Action("Index", "Notification")"><span>إشعاراتي</span><i class="fa-regular fa-bell"></i></a>
+        </div>
+        <div class="sidebar-footer">
+            <form asp-action="Logout" asp-controller="Auth" method="post" id="logoutForm" style="display:none;">
+                @Html.AntiForgeryToken()
+            </form>
+            <a href="javascript:void(0);" onclick="document.getElementById('logoutForm').submit();" style="color:#DC2626;"><span>تسجيل الخروج</span><i class="fas fa-right-from-bracket" style="color:#DC2626;"></i></a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert-success"><i class="fas fa-check-circle" style="margin-left:8px;"></i>@TempData["SuccessMessage"]</div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert-danger"><i class="fas fa-exclamation-circle" style="margin-left:8px;"></i>@TempData["ErrorMessage"]</div>
+        }
+
+        <div class="section-card">
+            <div class="title-row">
+                <div class="title">🚗 قائمة سياراتي</div>
+                <button class="btn-add" onclick="openModal()">
+                    <i class="fas fa-plus"></i> إضافة سيارة جديدة
+                </button>
+            </div>
+
+            @if (Model.Vehicles.Any())
+            {
+                <div class="cars-grid">
+                    @foreach (var car in Model.Vehicles)
+                    {
+                        <div class="car-card">
+                            <span class="car-type-badge">@car.TypeName</span>
+                            <div class="car-icon-wrap">
+                                <i class="@car.TypeIcon"></i>
+                            </div>
+                            <div class="car-brand">@car.Brand</div>
+                            <div class="car-model">@car.Model</div>
+                            <div class="car-details">
+                                <div class="car-detail"><i class="fas fa-hashtag"></i> @car.PlateNumber</div>
+                                @if (car.ProductionYear > 0)
+                                {
+                                    <div class="car-detail"><i class="fas fa-calendar-alt"></i> @car.ProductionYear</div>
+                                }
+                                @if (!string.IsNullOrEmpty(car.Color) && car.Color != "غير محدد")
+                                {
+                                    <div class="car-detail"><i class="fas fa-palette"></i> @car.Color</div>
+                                }
+                            </div>
+                            <form class="btn-delete-form" asp-action="Delete" asp-controller="Vehicle" asp-route-id="@car.VehicleId" method="post"
+                                  onsubmit="return confirm('هل أنت متأكد من حذف هذه السيارة؟');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn-delete">
+                                    <i class="fas fa-trash-alt"></i> حذف السيارة
+                                </button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="no-data">
+                    <i class="fas fa-car-crash"></i>
+                    <p>لا يوجد سيارات مضافة حالياً في حسابك</p>
+                    <button class="btn-add" style="margin:auto;" onclick="openModal()">
+                        <i class="fas fa-plus"></i> إضافة سيارة جديدة
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Add Vehicle Modal -->
+    <div id="addModal" class="modal-overlay @(showModal ? "open" : "")">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal()" title="إغلاق">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="modal-title"><i class="fas fa-car"></i> إضافة سيارة جديدة</div>
+
+            @if (!ViewData.ModelState.IsValid && showModal)
+            {
+                <div class="form-error-box">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <div>@error.ErrorMessage</div>
+                    }
+                </div>
+            }
+
+            <form asp-action="Add" asp-controller="Vehicle" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="form-group">
+                    <label>نوع المركبة</label>
+                    <select asp-for="AddForm.VehicleTypeId">
+                        <option value="">-- اختر نوع المركبة --</option>
+                        @foreach (var t in Model.VehicleTypes)
+                        {
+                            <option value="@t.Id">@t.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="AddForm.VehicleTypeId" class="field-error"></span>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>الماركة</label>
+                        <input type="text" asp-for="AddForm.Brand" placeholder="مثال: تويوتا">
+                        <span asp-validation-for="AddForm.Brand" class="field-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label>الموديل</label>
+                        <input type="text" asp-for="AddForm.Model" placeholder="مثال: كامري">
+                        <span asp-validation-for="AddForm.Model" class="field-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>رقم اللوحة</label>
+                    <input type="text" asp-for="AddForm.PlateNumber" placeholder="مثال: ABC 1234" style="direction:ltr; text-align:right;">
+                    <span asp-validation-for="AddForm.PlateNumber" class="field-error"></span>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>اللون</label>
+                        <input type="text" asp-for="AddForm.Color" placeholder="مثال: أبيض">
+                    </div>
+                    <div class="form-group">
+                        <label>سنة الصنع</label>
+                        <input type="number" asp-for="AddForm.ProductionYear" placeholder="مثال: 2022" min="1990" max="2030">
+                        <span asp-validation-for="AddForm.ProductionYear" class="field-error"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-plus" style="margin-left:8px;"></i> إضافة السيارة
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("active");
+            document.getElementById("overlay").classList.toggle("active");
+        }
+        function openModal() {
+            document.getElementById("addModal").classList.add("open");
+            document.body.style.overflow = "hidden";
+        }
+        function closeModal() {
+            document.getElementById("addModal").classList.remove("open");
+            document.body.style.overflow = "";
+        }
+        // Close modal when clicking backdrop
+        document.getElementById("addModal").addEventListener("click", function(e) {
+            if (e.target === this) closeModal();
+        });
+    </script>
+</body>
+</html>

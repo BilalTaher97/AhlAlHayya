@@ -20,7 +20,7 @@ namespace Ahl_AlHayya.Controllers
         }
 
         // ─────────────────────────────────────────────────────────────────
-        //  Login
+        //  User (Passenger) Login — Main entry point (root URL)
         // ─────────────────────────────────────────────────────────────────
 
         [HttpGet]
@@ -29,31 +29,30 @@ namespace Ahl_AlHayya.Controllers
         [Route("~/")]
         public IActionResult Login()
         {
-            // Redirect already-authenticated users to the dashboard
             if (HttpContext.Session.GetInt32("UserId").HasValue)
                 return RedirectToAction("Index", "Dashboard");
 
-            return View();
+            return View("UserLogin");   // root URL → User (Passenger) login page
         }
 
         [HttpPost]
         [Route("auth/login")]
         [Route("login")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(LoginViewModel model)
+        public async Task<IActionResult> Login(UserLoginViewModel model)
         {
             if (!ModelState.IsValid)
-                return View(model);
+                return View("UserLogin", model);
 
-            var user = await _authService.LoginAsync(model.Email, model.Password);
+            // Try to log in as a User (Passenger)
+            var user = await _authService.LoginUserAsync(model.Identifier, model.Password);
 
             if (user == null)
             {
-                ModelState.AddModelError(string.Empty, "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
-                return View(model);
+                ModelState.AddModelError(string.Empty, "رقم الهاتف/البريد أو كلمة المرور غير صحيحة.");
+                return View("UserLogin", model);
             }
 
-            // Store minimal user info in session
             HttpContext.Session.SetInt32("UserId",   user.UserId);
             HttpContext.Session.SetString("UserName", user.FullName);
             HttpContext.Session.SetString("UserRole", user.Role?.RoleName ?? string.Empty);
@@ -62,19 +61,142 @@ namespace Ahl_AlHayya.Controllers
             if (!string.IsNullOrEmpty(user.ProfileImage))
                 HttpContext.Session.SetString("ProfileImage", user.ProfileImage);
 
-            _logger.LogInformation("User {Email} logged in successfully.", model.Email);
+            _logger.LogInformation("User {Identifier} logged in successfully.", model.Identifier);
 
             return RedirectToAction("Index", "Dashboard");
         }
 
         // ─────────────────────────────────────────────────────────────────
-        //  Register
+        //  User (Passenger) Register
+        // ─────────────────────────────────────────────────────────────────
+
+        [HttpGet]
+        [Route("auth/user-register")]
+        [Route("user-register")]
+        public IActionResult UserRegister()
+        {
+            if (HttpContext.Session.GetInt32("UserId").HasValue)
+                return RedirectToAction("Index", "Dashboard");
+
+            return View();
+        }
+
+        [HttpPost]
+        [Route("auth/user-register")]
+        [Route("user-register")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UserRegister(UserRegisterViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var (success, errorMessage) = await _authService.RegisterUserSimplifiedAsync(model);
+
+            if (!success)
+            {
+                ModelState.AddModelError(string.Empty, errorMessage ?? "حدث خطأ غير متوقع.");
+                return View(model);
+            }
+
+            TempData["SuccessMessage"] = "تم إنشاء حسابك بنجاح. يمكنك الآن تسجيل الدخول.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        // ─────────────────────────────────────────────────────────────────
+        //  Driver Login (explicit route)
+        // ─────────────────────────────────────────────────────────────────
+
+        [HttpGet]
+        [Route("auth/driver-login")]
+        [Route("driver-login")]
+        public IActionResult DriverLogin()
+        {
+            if (HttpContext.Session.GetInt32("UserId").HasValue)
+                return RedirectToAction("Index", "Dashboard");
+
+            return View();
+        }
+
+        [HttpPost]
+        [Route("auth/driver-login")]
+        [Route("driver-login")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DriverLogin(DriverLoginViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _authService.LoginDriverAsync(model.Identifier, model.Password);
+
+            if (user == null)
+            {
+                ModelState.AddModelError(string.Empty, "رقم الهاتف/البريد أو كلمة المرور غير صحيحة.");
+                return View(model);
+            }
+
+            HttpContext.Session.SetInt32("UserId",   user.UserId);
+            HttpContext.Session.SetString("UserName", user.FullName);
+            HttpContext.Session.SetString("UserRole", user.Role?.RoleName ?? string.Empty);
+            HttpContext.Session.SetString("UserEmail", user.Email ?? string.Empty);
+
+            if (!string.IsNullOrEmpty(user.ProfileImage))
+                HttpContext.Session.SetString("ProfileImage", user.ProfileImage);
+
+            _logger.LogInformation("Driver {Identifier} logged in successfully.", model.Identifier);
+
+            return RedirectToAction("Index", "Dashboard");
+        }
+
+        // ─────────────────────────────────────────────────────────────────
+        //  Admin Login
+        // ─────────────────────────────────────────────────────────────────
+
+        [HttpGet]
+        [Route("auth/admin-login")]
+        [Route("admin-login")]
+        public IActionResult AdminLogin()
+        {
+            if (HttpContext.Session.GetInt32("UserId").HasValue)
+                return RedirectToAction("Index", "Dashboard");
+
+            return View();
+        }
+
+        [HttpPost]
+        [Route("auth/admin-login")]
+        [Route("admin-login")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AdminLogin(LoginViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _authService.LoginAdminAsync(model.Email, model.Password);
+
+            if (user == null)
+            {
+                ModelState.AddModelError(string.Empty, "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+                return View(model);
+            }
+
+            HttpContext.Session.SetInt32("UserId",   user.UserId);
+            HttpContext.Session.SetString("UserName", user.FullName);
+            HttpContext.Session.SetString("UserRole", user.Role?.RoleName ?? string.Empty);
+            HttpContext.Session.SetString("UserEmail", user.Email ?? string.Empty);
+
+            _logger.LogInformation("Admin {Email} logged in successfully.", model.Email);
+
+            return RedirectToAction("Index", "Dashboard");
+        }
+
+        // ─────────────────────────────────────────────────────────────────
+        //  Driver Register
         // ─────────────────────────────────────────────────────────────────
 
         [HttpGet]
         [Route("auth/register")]
         [Route("register")]
-        public IActionResult Register()
+        public IActionResult DriverRegister()
         {
             if (HttpContext.Session.GetInt32("UserId").HasValue)
                 return RedirectToAction("Index", "Dashboard");
@@ -86,12 +208,12 @@ namespace Ahl_AlHayya.Controllers
         [Route("auth/register")]
         [Route("register")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Register(RegisterViewModel model)
+        public async Task<IActionResult> DriverRegister(DriverRegisterViewModel model)
         {
             if (!ModelState.IsValid)
                 return View(model);
 
-            var (success, errorMessage) = await _authService.RegisterAsync(model);
+            var (success, errorMessage) = await _authService.RegisterDriverSimplifiedAsync(model);
 
             if (!success)
             {
@@ -99,7 +221,7 @@ namespace Ahl_AlHayya.Controllers
                 return View(model);
             }
 
-            TempData["SuccessMessage"] = "تم إنشاء حسابك بنجاح! يمكنك الآن تسجيل الدخول.";
+            TempData["SuccessMessage"] = "تم تقديم طلب الانضمام ككابتن بنجاح. يرجى التحقق من بريدك الإلكتروني، حيث سيتم إرسال رسالة لتأكيد حسابك وإتمام عملية التسجيل.";
             return RedirectToAction(nameof(Login));
         }
 
